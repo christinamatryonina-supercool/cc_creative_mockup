@@ -1,0 +1,135 @@
+/* Reporting Suite · Creative: Checkr Reporting Suite tokens and ss- patterns on top of the Creative app styles.
+   Accent #E0582B = this period / emphasis; ink for structure; tints for state. */
+.cp.suite {
+  --orange: #E0582B; --orange-ink: #BF451C; --orange-wash: #FCEEE8; --accent-bar: #F2A487;
+  --ink: #2D2E2F; --ink2: #4A4C4E; --mut: #6E7072; --faint: #9AA0A6; --line: #EBEBEB; --line2: #CFCFCF;
+  --bg: #F7F7F7; --card: #FFFFFF; --grey: #9AA0A6; --tip: #2D2E2F;
+  --good: #177A41; --good-wash: #E6F4EA; --bad: #C8102E; --bad-wash: #FCE8EB; --warn: #8A5A00; --warn-wash: #FFF4D6;
+  --peach: #FFF1E8; --peach-ink: #B54708;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .04);
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background:
+    radial-gradient(1100px 520px at 100% -10%, rgba(224, 88, 43, .08), transparent 60%),
+    radial-gradient(900px 480px at -10% 0%, rgba(242, 164, 135, .10), transparent 60%),
+    linear-gradient(180deg, #FFFFFF 0%, #FFF8F4 55%, #FFF1EA 100%);
+  background-attachment: fixed;
+}
+.cp.suite.dark {
+  --ink: #F1F1F2; --ink2: #C9CACC; --mut: #9A9DA1; --faint: #7D8287; --line: #3A3B3E; --line2: #4A4B4F;
+  --bg: #2C2D30; --card: #232426; --grey: #7D8287; --tip: #F1F1F2;
+  --orange: #F3875C; --orange-ink: #F3875C; --orange-wash: rgba(243, 135, 92, .14); --accent-bar: #B5573A;
+  --good: #4CC38A; --good-wash: rgba(76, 195, 138, .14); --bad: #FF6B7D; --bad-wash: rgba(255, 107, 125, .14);
+  --warn: #F2C14E; --warn-wash: rgba(242, 193, 78, .14); --peach: rgba(243, 135, 92, .12); --peach-ink: #F3875C;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .25);
+  background: radial-gradient(1100px 520px at 100% -10%, rgba(243, 135, 92, .10), transparent 60%), #1B1C1E;
+}
+
+/* ---------- shell */
+.suite .ss-shell { max-width: 1480px; margin: 0 auto; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.suite .ss-top, .suite .ss-fbar, .suite .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.suite .ss-top { display: flex; align-items: center; gap: 18px; padding: 12px 18px; flex-wrap: wrap; }
+.suite .ss-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.suite .ss-logo { width: 34px; height: 34px; color: var(--orange); flex: none; display: grid; place-items: center; }
+.suite .ss-logo svg { width: 34px; height: 34px; }
+.suite .ss-brand > div { border-left: 1px solid var(--line); padding-left: 12px; min-width: 0; }
+.suite .ss-prod { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.suite .ss-client { font-size: 11.5px; color: var(--mut); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+.suite .ss-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); overflow-x: auto; }
+.suite .ss-tab { border: 0; background: transparent; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--ink2) !important; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.suite .ss-tab:hover { color: var(--ink) !important; }
+.suite .ss-tab[aria-pressed="true"] { background: var(--card); color: var(--orange-ink) !important; box-shadow: inset 0 -3px 0 var(--orange), inset 0 0 0 1px var(--line); }
+.suite .ss-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); display: inline-block; }
+.suite .ss-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.suite .fresh { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink2); background: var(--good-wash); border-radius: 999px; padding: 5px 11px; border: 0; }
+.suite .fresh i { width: 7px; height: 7px; border-radius: 50%; background: #1A7F45; box-shadow: none; }
+.suite .fresh.stale { background: var(--warn-wash); } .suite .fresh.stale i { background: #C98A00; box-shadow: none; }
+.suite .fresh b { color: var(--ink); }
+
+/* ---------- buttons */
+.suite .ss-btn { border: 1px solid var(--line2); background: var(--card); color: var(--ink2) !important; border-radius: 12px; padding: 8px 15px; font-weight: 600; font-size: 13px; }
+.suite .ss-btn:hover:not(:disabled) { border-color: var(--ink2); color: var(--ink) !important; }
+.suite .ss-btn.primary { background: var(--orange); border-color: transparent; color: #fff !important; }
+.suite .ss-btn.primary:hover:not(:disabled) { background: var(--orange-ink); color: #fff !important; }
+.suite .ss-btn:disabled { opacity: .45; cursor: not-allowed; }
+.suite .ss-btn.ghost { border-color: var(--line); padding: 6px 12px; font-size: 12.5px; }
+.suite .ss-btn.sq { padding: 6px 10px; }
+
+/* ---------- filter bar (staged: nothing reloads until Apply) */
+.suite .ss-fbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 12px 14px; position: sticky; top: 8px; z-index: 20; }
+.suite .ss-pill { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.suite .ss-pill label { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); display: flex; align-items: center; gap: 5px; }
+.suite .ss-pill select { appearance: none; max-width: 220px; border: 1px solid var(--line2); border-radius: 12px; padding: 8px 30px 8px 12px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink);
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236E7072' fill='none' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center; text-overflow: ellipsis; }
+.suite .ss-pill select:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
+.suite .ss-pill.dirty select { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-wash); }
+.suite .ss-fact { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.suite .ss-unapplied { font-size: 11.5px; color: var(--warn); font-weight: 600; }
+.suite .ss-unapplied[hidden] { display: none; }
+
+/* ---------- view header */
+.suite .ss-vhead { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding: 4px 4px 0; }
+.suite .ss-vhead h1 { font-size: 22px; letter-spacing: -.02em; margin: 2px 0; }
+.suite .ss-q { color: var(--orange-ink); font-size: 15px; font-weight: 600; }
+.suite .ss-scope { margin-left: auto; font-size: 12.5px; color: var(--mut); }
+.suite .ss-scope b { color: var(--ink); }
+
+/* ---------- (i) tooltip: one fixed layer, never clipped by cards */
+.suite .ss-info { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 10px; font-weight: 700; font-style: normal; text-transform: none; letter-spacing: 0; color: var(--orange-ink); background: var(--orange-wash); cursor: help; flex: none; }
+.suite .ss-info:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.suite .ss-tipfloat { position: fixed; z-index: 2147483647; left: 0; top: 0; width: max-content; max-width: min(280px, calc(100vw - 16px)); pointer-events: none; padding: 9px 11px; border-radius: 12px; background: var(--tip); color: var(--card); font-size: 12px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.suite .ss-tipfloat[hidden] { display: none; }
+
+/* ---------- page + cards */
+.suite .page { padding: 0; max-width: none; }
+.suite .card { padding: 16px 18px; }
+.suite .card.flush { padding: 0; }
+.suite .card h3 { font-size: 14.5px; font-weight: 650; }
+.suite .sec { margin: 22px 0 10px; }
+.suite .sec .num { background: var(--orange-wash); color: var(--orange-ink); border-radius: 8px; }
+.suite .sec h2 { font-size: 17px; font-weight: 700; }
+
+/* KPI tiles: ss-kpi look */
+.suite .kpi { padding: 14px 16px 0; }
+.suite .kpi-top { justify-content: flex-start; align-items: center; gap: 6px; }
+.suite .kpi-label { font-size: 13.5px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--ink2); }
+.suite .kpi-top .ss-info { margin-left: auto; }
+.suite .kpi-val { font-size: 27px; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+.suite .hero-kpi { border-top: 1px solid var(--line); box-shadow: inset 0 3px 0 var(--orange), var(--shadow); }
+.suite .hero-kpi .kpi-val { color: var(--ink); }
+.suite .spark { height: 52px; margin: 8px -16px 0; width: calc(100% + 32px); }
+.suite .kpi.dq { padding-bottom: 14px; }
+.suite .chip { border-radius: 8px; padding: 2px 7px; }
+.suite .chip.good { background: var(--good-wash); color: var(--good); }
+.suite .chip.bad { background: var(--bad-wash); color: var(--bad); }
+
+/* signal pills (ss-sig) */
+.suite .pill { border-radius: 8px; padding: 2px 9px; font-weight: 650; }
+.suite .pill.warn { background: var(--peach); color: var(--peach-ink); }
+.suite .callout { background: var(--peach); border: 1px solid var(--orange-wash); }
+
+/* controls inside cards: ss-seg (inset accent underline) */
+.suite .seg { box-shadow: none; border-radius: 12px; background: var(--bg); padding: 3px; }
+.suite .seg button { border-radius: 9px; }
+.suite .seg button.on { background: var(--card); color: var(--orange-ink); box-shadow: inset 0 -2px 0 var(--orange), inset 0 0 0 1px var(--line); }
+.suite .search { border-radius: 12px; background: var(--card); border-color: var(--line2); }
+
+/* tables: ss-sortb headers */
+.suite .tbl th { font-size: 11px; letter-spacing: .05em; background: var(--bg); }
+.suite .tbl tbody tr:hover { background: var(--peach); }
+.suite .tbl tr.sel td { background: var(--orange-wash); }
+.suite .cellbar span { background: var(--accent-bar); }
+.suite .heat td { border-radius: 10px; }
+
+.suite .drawer { border-radius: 18px 0 0 18px; }
+.suite .back { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .suite .ss-shell { padding: 10px; }
+  .suite .ss-tabs { width: 100%; }
+  .suite .ss-tab { flex: 1; padding: 8px 6px; font-size: 12px; justify-content: center; }
+  .suite .ss-pill { flex: 1 1 140px; min-width: 140px; }
+  .suite .ss-pill select { max-width: none; width: 100%; }
+  .suite .ss-tools { margin-left: 0; }
+  .suite .ss-fbar { position: static; }
+}

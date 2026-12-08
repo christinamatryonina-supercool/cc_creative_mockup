@@ -1,29 +1,89 @@
-# Define the database connection to be used for this model.
 connection: "snowflake-dwh"
+label: "DEPT · Cross-Client Creative"
 
-# include all the views
 include: "/views/**/*.view.lkml"
+include: "/dashboards/**/*.dashboard.lookml"
 
-# Datagroups define a caching policy for an Explore. To learn more,
-# use the Quick Help panel on the right to see documentation.
+week_start_day: monday
 
-datagroup: cc_creative_mockup_default_datagroup {
-  # sql_trigger: SELECT MAX(id) FROM etl_log;;
-  max_cache_age: "1 hour"
+# The dtable is rebuilt once a day: re-query when the latest date moves.
+datagroup: cc_creative_daily {
+  sql_trigger: SELECT MAX("Date") FROM @{creative_table} ;;
+  max_cache_age: "24 hours"
 }
 
-persist_with: cc_creative_mockup_default_datagroup
+persist_with: cc_creative_daily
 
-# Explores allow you to join together different views (database tables) based on the
-# relationships between fields. By joining a view into an Explore, you make those
-# fields available to users for data analysis.
-# Explores should be purpose-built for specific use cases.
+# ---------------------------------------------------------------------------
+# 1. Creative Performance: KPIs, trends, mixes. Every metric has
+#    <metric>_cur (selected period), <metric>_prev (the same number of days
+#    just before) and <metric>_chg (% change). Only those two windows are read.
+# ---------------------------------------------------------------------------
+explore: creative_performance {
+  view_name: cross_client_creative_mockup_looker_dtable
+  label: "Creative Performance"
+  description: "Spend, delivery, video and conversions per creative across clients and publishers. Pick a Date Range; every metric has Current, Previous period and % change fields. Conversions use each client's primary conversion unless you pick a Conversion Type."
 
-# To see the Explore you’re building, navigate to the Explore menu and select an Explore under "Cc Creative Mockup"
+  always_filter: {
+    filters: [cross_client_creative_mockup_looker_dtable.date_filter: "30 days"]
+  }
+  # Read only the selected window and the one before it.
+  sql_always_where: ${cross_client_creative_mockup_looker_dtable.period} IS NOT NULL ;;
+}
 
-# To create more sophisticated Explores that involve multiple views, you can use the join parameter.
-# Typically, join parameters require that you define the join type, join relationship, and a sql_on clause.
-# Each joined view also needs to define a primary key.
+# ---------------------------------------------------------------------------
+# 2. Creative History: one creative over its whole life (fatigue curve,
+#    conversions by type). Not limited to the period windows.
+# ---------------------------------------------------------------------------
+explore: creative_history {
+  view_name: cross_client_creative_mockup_looker_dtable
+  label: "Creative History (one creative)"
+  description: "Daily history of a single creative (Ad Key): fatigue curve and every conversion type it reports."
 
-explore: cross_client_creative_mockup_looker_dtable {}
+  always_filter: {
+    filters: [cross_client_creative_mockup_looker_dtable.ad_key: ""]
+  }
 
+  join: creative_life {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${cross_client_creative_mockup_looker_dtable.ad_key} = ${creative_life.ad_key} ;;
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 3. Creative Scorecard: one row per creative in the period, scored against
+#    its peer group (same client x publisher x format), with the Signal.
+# ---------------------------------------------------------------------------
+explore: creative_scorecard {
+  label: "Creative Scorecard (peer indexed)"
+  description: "One row per creative (Ad Key) for the Date Range: spend, CTR / VCR / CPM / CPA indexed against its peer group (same client, publisher and format; 100 = peer average), days live, fatigue and the Scale / Hold / Watch / Fatigue signal."
+  always_filter: {
+    filters: [creative_scorecard.date_filter: "30 days"]
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 4. Format Benchmarks: formats compared across clients, indexed, not raw.
+# ---------------------------------------------------------------------------
+explore: format_benchmarks {
+  label: "Format Benchmarks (cross-client)"
+  description: "Which formats win on which publisher, across clients. Each creative-month is compared with its own client x publisher x month baseline (100 = baseline), so a B2B and a retail client sit on one scale. Cells with too few clients or creatives are hidden."
+  always_filter: {
+    filters: [format_benchmarks.date_filter: "90 days"]
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 5. Data freshness: latest date per publisher and source.
+# ---------------------------------------------------------------------------
+explore: data_freshness {
+  label: "Data Freshness"
+  description: "Latest date loaded per publisher and source. Flags a broken feed."
+}
+
+# Raw explore on the generated view, for debugging and reconciliation only.
+explore: cross_client_creative_mockup_looker_dtable {
+  label: "Creative table (raw, debugging)"
+  hidden: yes
+}

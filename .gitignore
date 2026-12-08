@@ -1,0 +1,6 @@
+node_modules/
+apps/*/preview/bundle.js
+.DS_Store
+Thumbs.db
+__pycache__/
+.claude/
