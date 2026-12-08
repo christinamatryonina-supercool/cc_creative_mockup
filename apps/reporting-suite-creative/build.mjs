@@ -1,9 +1,9 @@
 // Builds the Data App module.
 //
-//   npm run build     -> ../../extensions/reporting_suite_creative.js  (native ES module, served by manifest.lkml)
+//   npm run build     -> ../../extensions/reporting_suite_creative.js  (one classic IIFE script, served by manifest.lkml)
 //   npm run preview   -> preview/bundle.js with mock data, opened at http://localhost:5180
 //
-// The gstatic runtime import stays an absolute URL (external); everything else is bundled.
+// Classic script, not an ES module: Looker loads manifest application files as plain scripts.
 // The bundle is committed: Looker serves the file straight from the LookML repo.
 import * as esbuild from 'esbuild';
 import { fileURLToPath } from 'node:url';
@@ -19,14 +19,13 @@ const options = {
     ? path.join(here, 'preview', 'bundle.js')
     : path.join(here, '..', '..', 'extensions', 'reporting_suite_creative.js'),
   bundle: true,
-  format: preview ? 'iife' : 'esm',
-  external: ['https://www.gstatic.com/*'],
+  format: 'iife',
   target: 'es2020',
-  minify: false, // readable module, like the other Data Apps on this instance
+  minify: !preview,
   sourcemap: false,
   legalComments: 'none',
   loader: { '.css': 'text', '.svg': 'text' },
-  banner: { js: '/* Reporting Suite · Creative: Looker Data App. Built by apps/reporting-suite-creative/build.mjs; do not edit. */' },
+  banner: { js: '/* Reporting Suite · Creative: Looker extension bundle. Built by apps/reporting-suite-creative/build.mjs; do not edit. */' },
   logLevel: 'info',
 };
 

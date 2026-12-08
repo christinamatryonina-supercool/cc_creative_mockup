@@ -106,26 +106,41 @@ export function createApp(root, api, host = {}, theme = {}) {
   }
 
   // ---------------------------------------------------------------- Reporting Suite shell
-  // Checkr Reporting Suite pattern: white top bar with pill tabs, staged filter bar with Apply,
-  // view header with the question the view answers, (i) tooltips in one fixed floating layer.
+  // Checkr Reporting Suite pattern: client wordmark | product + status, pill tabs; a staged filter bar
+  // (Choose client, Selected conversion first) with Apply; view header with the question the view
+  // answers; (i) tooltips in one fixed floating layer.
 
   const QUESTIONS = {
-    overview: 'Which creatives earn their spend, and is efficiency moving the right way?',
-    board: 'Which creatives should get more budget, a refresh, or a cut?',
-    creative: 'How is this creative doing against its peers, and is it tiring?',
-    bench: 'Which formats beat each client\'s own baseline, publisher by publisher?',
-    health: 'Can the numbers be trusted? What is in, and what is left out?',
+    overview: 'Which creatives earn their spend?',
+    board: 'Which creatives get more budget, a refresh, or a cut?',
+    creative: 'Is this creative still working, and is it tiring?',
+    bench: 'Which formats beat the client\'s own baseline?',
+    health: 'Can the numbers be trusted?',
+  };
+  const VIEW_SUB = {
+    overview: 'Headline numbers vs the previous period, weekly spend and efficiency, where formats are tested, and the top creatives.',
+    board: 'Every creative in the period, indexed against its peers (same client × publisher × format = 100), with a signal per creative.',
+    creative: 'One creative against its peer group: fatigue curve, efficiency indices and every conversion type it reports.',
+    bench: 'Format × publisher, indexed against each client\'s own baseline. Hidden under 2 clients or 10 creatives.',
+    health: 'What is in, and what is left out of, the numbers; freshest date per feed.',
   };
 
   const cur = (k) => (k in pend ? pend[k] : st[k]);
   const changed = (k) => k in pend && pend[k] !== st[k];
   const dirty = () => Object.keys(pend).some(changed);
   const info = (t) => `<span class="ss-info" tabindex="0" data-tip="${esc(t)}">i</span>`;
+  const DEFAULTS = { period: 'd30', benchPeriod: 'd90', client: '', publisher: '', channel: '', format: '', conv: '' };
 
-  function ssSel(key, label, pairs, empty, tip) {
+  function ssSel(key, label, pairs, empty, tip, cls = '') {
     const v = cur(key);
-    return `<div class="ss-pill${changed(key) ? ' dirty' : ''}"><label>${label}${tip ? info(tip) : ''}</label><select data-act="sel" data-k="${key}">
+    const on = st[key] !== DEFAULTS[key] ? ' on' : '';
+    return `<div class="ss-pill${on}${changed(key) ? ' dirty' : ''}${cls ? ` ${cls}` : ''}"><label>${label}${tip ? info(tip) : ''}</label><select data-act="sel" data-k="${key}" aria-label="${esc(label)}">
       ${empty == null ? '' : `<option value="">${esc(empty)}</option>`}${pairs.map(([val, lab]) => `<option value="${esc(val)}"${v === val ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select></div>`;
+  }
+
+  function wordmark() {
+    if (!st.client) return `<span class="ss-logo">${T.logo}</span><span class="ss-word all">All clients</span>`;
+    return `<span class="ss-word">${esc(st.client)}</span>`;
   }
 
   function suiteShell() {
@@ -136,33 +151,31 @@ export function createApp(root, api, host = {}, theme = {}) {
     el.innerHTML = `
       <div class="ss-shell">
         <header class="ss-top">
-          <div class="ss-brand"><span class="ss-logo">${T.logo}</span>
-            <div><div class="ss-prod">${esc(T.title)}</div>
-              <div class="ss-client">${opts.clients.length ? esc(opts.clients.join(' · ')) : 'Cross-client'} · creative performance</div></div></div>
-          <nav class="ss-tabs" role="tablist">${TABS.map((t) => `<button role="tab" class="ss-tab" aria-pressed="${st.tab === t.key}" data-act="tab" data-v="${t.key}">${t.label}${t.key === 'creative' && st.creative ? '<i class="ss-dot"></i>' : ''}</button>`).join('')}</nav>
+          <div class="ss-brand">${wordmark()}
+            <div><h1>${esc(T.title)}</h1><p id="fresh" class="ss-live">Checking data…</p></div></div>
+          <nav class="ss-tabs" role="tablist">${TABS.map((t) => `<button role="tab" class="ss-tab" aria-selected="${st.tab === t.key}" data-act="tab" data-v="${t.key}">${t.label}${t.key === 'creative' && st.creative ? '<i class="ss-dot"></i>' : ''}</button>`).join('')}</nav>
           <div class="ss-tools">
-            <span class="fresh" id="fresh"><i></i>loading…</span>
             <button class="ss-btn ghost" data-act="glossary">How to read</button>
             <button class="ss-btn ghost sq" data-act="theme" title="Light / dark">${st.dark ? '☀' : '☾'}</button>
             ${host.openDashboard ? '<button class="ss-btn ghost" data-act="lookml" title="Open the LookML dashboard">Looker ↗</button>' : ''}
           </div>
         </header>
         <div class="ss-fbar">
+          ${ssSel('client', 'Choose client', opts.clients.map((v) => [v, v]), 'All clients', 'One client gives one clear picture: every number, peer group and benchmark below is that client only. All clients compares them side by side.', 'key')}
+          ${bench || st.tab === 'health' ? '' : ssSel('conv', 'Selected conversion', opts.convs.map((v) => [v, v]), 'Primary (per publisher)', 'Conversion types are never added up. Primary: each client × publisher\'s main conversion, set in manifest.lkml. Pick a type to use that one everywhere. The list follows the chosen client.', 'key')}
           ${bench ? ssSel('benchPeriod', 'Benchmark window', BENCH_PERIODS.map((p) => [p.key, p.label]), null, 'Each creative-month is indexed against its client × publisher × month baseline, so formats need some history.')
             : ssSel('period', 'Period', PERIODS.map((p) => [p.key, p.label]), null, 'Compared with the same number of days just before.')}
-          ${sel('client', 'Client', opts.clients)}
           ${bench ? '' : sel('publisher', 'Publisher', opts.publishers)}
           ${sel('channel', 'Media channel', opts.channels)}
           ${bench ? '' : sel('format', 'Creative format', opts.formats)}
-          ${bench || st.tab === 'health' ? '' : ssSel('conv', 'Conversion', opts.convs.map((v) => [v, v]), 'Primary per client', 'Conversion types are never added up. Default: each client × publisher\'s primary conversion (manifest.lkml).')}
           <div class="ss-fact">
-            <button class="ss-btn primary" data-act="apply"${dirty() ? '' : ' disabled'}>Apply</button>
-            <button class="ss-btn" data-act="reset">Reset</button>
             <span class="ss-unapplied"${dirty() ? '' : ' hidden'}>Unapplied changes</span>
+            <button class="ss-btn" data-act="reset">Reset</button>
+            <button class="ss-btn primary" data-act="apply"${dirty() ? '' : ' disabled'}>Apply</button>
           </div>
         </div>
-        <div class="ss-vhead"><div><h1>${tab.label}</h1><div class="ss-q">${QUESTIONS[st.tab]}</div></div>
-          <span class="ss-scope">${bench ? `Indexed vs each client's own baseline · <b>${BENCH_PERIODS.find((p) => p.key === st.benchPeriod).label}</b>` : `<b>${per.label}</b> vs the same number of days before`}</span></div>
+        <div class="ss-vhead"><div><h1>${tab.label}</h1><p class="ss-q">${QUESTIONS[st.tab]}</p><p>${VIEW_SUB[st.tab]}</p></div>
+          <span class="ss-scope">${st.client ? `<b>${esc(st.client)}</b> · ` : 'All clients · '}${bench ? `indexed vs each client's own baseline · <b>${BENCH_PERIODS.find((p) => p.key === st.benchPeriod).label}</b>` : `<b>${per.label}</b> vs the same number of days before`}</span></div>
         <main class="page" id="page"></main>
       </div>
       <div class="ss-tipfloat" hidden></div>
@@ -221,6 +234,12 @@ export function createApp(root, api, host = {}, theme = {}) {
       const latest = rows.map((r) => r[fr('max_date')]).sort().pop();
       const worst = rows[0];
       const bad = N(worst[fr('days_behind')]) > 3;
+      if (suite) {
+        node.className = `ss-live${bad ? ' stale' : ''}`;
+        node.innerHTML = bad ? `<i></i>Data through ${longDate(latest)} · ${esc(worst[fr('publisher')])} ${N(worst[fr('days_behind')])}d behind`
+          : `<i></i>Up to date · data through ${longDate(latest)}`;
+        return;
+      }
       node.className = `fresh${bad ? ' stale' : ''}`;
       node.innerHTML = `<i></i>Data through <b>${longDate(latest)}</b>${bad ? ` · ${esc(worst[fr('publisher')])} ${N(worst[fr('days_behind')])}d behind` : ''}`;
     } catch { /* badge is optional */ }
@@ -663,10 +682,13 @@ export function createApp(root, api, host = {}, theme = {}) {
       case 'open': st.creative = v; st.tab = 'creative'; el.scrollIntoView?.({ block: 'start' }); return render();
       case 'theme': st.dark = !st.dark; return render();
       case 'glossary': st.glossary = !st.glossary; return render();
-      case 'apply': Object.assign(st, pend); for (const k of Object.keys(pend)) delete pend[k]; loadConvs().then(render); return;
+      case 'apply':
+        Object.assign(st, pend); for (const k of Object.keys(pend)) delete pend[k];
+        // the conversion list follows the chosen client: drop a type the new selection does not report
+        loadConvs().then(() => { if (st.conv && !opts.convs.includes(st.conv)) st.conv = ''; render(); }); return;
       case 'reset':
         for (const k of Object.keys(pend)) delete pend[k];
-        Object.assign(st, { period: 'd30', benchPeriod: 'd90', client: '', publisher: '', channel: '', format: '', conv: '' });
+        Object.assign(st, DEFAULTS);
         loadConvs().then(render); return;
       case 'lookml': return host.openDashboard?.(st.tab === 'creative' && st.creative ? `${DASH}?Creative=${encodeURIComponent(st.creative)}` : DASH);
       default:

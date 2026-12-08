@@ -19,17 +19,17 @@
     name: "ov_header"
     type: "text"
     title_text: ""
-    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;background:#111111;color:#fff;border-radius:14px;padding:18px 22px;position:relative;overflow:hidden\"><div style=\"position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:30px solid rgba(255,90,31,.25)\"></div><div style=\"font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#FF5A1F;font-weight:800\">Cross-client creative performance</div><div style=\"font-size:26px;font-weight:800;margin-top:4px\">Creative overview</div><div style=\"font-size:14px;color:#D8D5D0;margin-top:4px\">Which creatives earn their spend, on which publishers, in which formats.</div><div style=\"font-size:12px;color:#9A948D;margin-top:8px\">Source: CrossClient_Creative_Mockup_Looker_dtable · refreshed daily · spend in USD (Meta & Reddit counted as USD) · conversions = each client's primary conversion unless you pick a Conversion Type · click a creative, then the <b style=\"color:#fff\">Creative detail</b> tab · <a href=\"/extensions/cc_creative_mockup::dept_creative_pulse/\" style=\"color:#FF5A1F\">Open the Creative Pulse app →</a></div></div>"
+    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;background:#111111;color:#fff;border-radius:14px;padding:14px 22px;border-left:6px solid #FF5A1F\"><div style=\"font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#FF5A1F;font-weight:800\">Cross-client creative performance</div><div style=\"font-size:26px;font-weight:800;margin-top:4px\">Creative overview</div><div style=\"font-size:14px;color:#D8D5D0;margin-top:4px\">Which creatives earn their spend, on which publishers, in which formats.</div><div style=\"font-size:12px;color:#9A948D;margin-top:8px\">Source: CrossClient_Creative_Mockup_Looker_dtable · refreshed daily · spend in USD (Meta & Reddit counted as USD) · conversions = each client's primary conversion unless you pick a Conversion Type · click a creative, then the <b style=\"color:#fff\">Creative detail</b> tab · <a href=\"/extensions/cc_creative_mockup::dept_creative_pulse/\" style=\"color:#FF5A1F\">Open the Creative Pulse app →</a></div></div>"
     row: 0
     col: 0
     width: 24
-    height: 4
+    height: 5
   - tab_name: "Overview"
     name: "ov_sec_kpi"
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">1</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Headline numbers</span><span style=\"font-size:12.5px;color:#77726C\">Selected period vs the same number of days just before</span></div>"
-    row: 4
+    row: 5
     col: 0
     width: 24
     height: 2
@@ -41,7 +41,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.total_spend_cur", "cross_client_creative_mockup_looker_dtable.total_spend_prev"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 6
+    row: 7
     col: 0
     width: 6
     height: 3
@@ -65,7 +65,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.total_impressions_cur", "cross_client_creative_mockup_looker_dtable.total_impressions_prev"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 6
+    row: 7
     col: 6
     width: 6
     height: 3
@@ -89,7 +89,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.ctr_cur", "cross_client_creative_mockup_looker_dtable.ctr_prev"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 6
+    row: 7
     col: 12
     width: 6
     height: 3
@@ -113,7 +113,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.cpm_cur", "cross_client_creative_mockup_looker_dtable.cpm_prev"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 6
+    row: 7
     col: 18
     width: 6
     height: 3
@@ -137,7 +137,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.vcr_cur", "cross_client_creative_mockup_looker_dtable.vcr_prev"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 9
+    row: 10
     col: 0
     width: 6
     height: 3
@@ -161,7 +161,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.selected_conversions_cur", "cross_client_creative_mockup_looker_dtable.selected_conversions_prev"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 9
+    row: 10
     col: 6
     width: 6
     height: 3
@@ -185,7 +185,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.cpa_cur", "cross_client_creative_mockup_looker_dtable.cpa_prev"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 9
+    row: 10
     col: 12
     width: 6
     height: 3
@@ -209,7 +209,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.active_creatives_cur", "cross_client_creative_mockup_looker_dtable.active_creatives_prev"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 9
+    row: 10
     col: 18
     width: 6
     height: 3
@@ -230,7 +230,7 @@
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">2</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Spend and efficiency by week</span><span style=\"font-size:12.5px;color:#77726C\">One colour per publisher · switch the line with the Trend Metric filter</span></div>"
-    row: 12
+    row: 13
     col: 0
     width: 24
     height: 2
@@ -259,7 +259,7 @@
     show_x_axis_label: false
     limit_displayed_rows: false
     column_spacing_ratio: 0.2
-    row: 14
+    row: 15
     col: 0
     width: 12
     height: 8
@@ -286,7 +286,7 @@
     note_display: "hover"
     note_state: "collapsed"
     note_text: "CTR, CPM, VCR or CPA (Trend Metric filter). A publisher without video shows no VCR line."
-    row: 14
+    row: 15
     col: 12
     width: 12
     height: 8
@@ -295,7 +295,7 @@
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">3</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Where formats are tested</span><span style=\"font-size:12.5px;color:#77726C\">Spend mix by creative format, per publisher · and what the signals say</span></div>"
-    row: 22
+    row: 23
     col: 0
     width: 24
     height: 2
@@ -319,7 +319,7 @@
     note_display: "hover"
     note_state: "collapsed"
     note_text: "100% stacked spend per publisher. A thin bar = a format that is barely tested there. 'Other / Unknown' = format not mapped yet."
-    row: 24
+    row: 25
     col: 0
     width: 16
     height: 8
@@ -331,7 +331,7 @@
     type: "single_value"
     fields: ["creative_scorecard.scale_creatives"]
     listen: {"Date": "creative_scorecard.date_filter", "Client": "creative_scorecard.client_filter", "Publisher": "creative_scorecard.publisher_filter", "Media Channel": "creative_scorecard.channel_filter", "Creative Format": "creative_scorecard.format_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 24
+    row: 25
     col: 16
     width: 4
     height: 4
@@ -351,7 +351,7 @@
     type: "single_value"
     fields: ["creative_scorecard.fatigued_creatives"]
     listen: {"Date": "creative_scorecard.date_filter", "Client": "creative_scorecard.client_filter", "Publisher": "creative_scorecard.publisher_filter", "Media Channel": "creative_scorecard.channel_filter", "Creative Format": "creative_scorecard.format_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 24
+    row: 25
     col: 20
     width: 4
     height: 4
@@ -371,7 +371,7 @@
     type: "single_value"
     fields: ["creative_scorecard.watch_creatives"]
     listen: {"Date": "creative_scorecard.date_filter", "Client": "creative_scorecard.client_filter", "Publisher": "creative_scorecard.publisher_filter", "Media Channel": "creative_scorecard.channel_filter", "Creative Format": "creative_scorecard.format_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 28
+    row: 29
     col: 16
     width: 4
     height: 4
@@ -391,7 +391,7 @@
     type: "single_value"
     fields: ["creative_scorecard.spend_on_watch"]
     listen: {"Date": "creative_scorecard.date_filter", "Client": "creative_scorecard.client_filter", "Publisher": "creative_scorecard.publisher_filter", "Media Channel": "creative_scorecard.channel_filter", "Creative Format": "creative_scorecard.format_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 28
+    row: 29
     col: 20
     width: 4
     height: 4
@@ -408,7 +408,7 @@
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">4</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Creative leaderboard</span><span style=\"font-size:12.5px;color:#77726C\">Sorted by spend · ranked with ≥ 1,000 impressions · index 100 = peer average (same client × publisher × format) · click a creative for its detail</span></div>"
-    row: 32
+    row: 33
     col: 0
     width: 24
     height: 2
@@ -440,7 +440,7 @@
     note_display: "hover"
     note_state: "collapsed"
     note_text: "Signal: Scale = CTR index >= 120 and spend share below peers · Fatigue = CTR down 30%+ from its first 7 days · Watch = CTR index < 80 · otherwise Hold."
-    row: 34
+    row: 35
     col: 0
     width: 24
     height: 13
@@ -449,7 +449,7 @@
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">5</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Data health</span><span style=\"font-size:12.5px;color:#77726C\">What is in, and left out of, the numbers above</span></div>"
-    row: 47
+    row: 48
     col: 0
     width: 24
     height: 2
@@ -461,7 +461,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.share_spend_usd_flagged"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 49
+    row: 50
     col: 0
     width: 6
     height: 3
@@ -482,7 +482,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.share_spend_unknown_format"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 49
+    row: 50
     col: 6
     width: 6
     height: 3
@@ -503,7 +503,7 @@
     type: "single_value"
     fields: ["cross_client_creative_mockup_looker_dtable.share_spend_off_roster"]
     listen: {"Date": "cross_client_creative_mockup_looker_dtable.date_filter", "Client": "cross_client_creative_mockup_looker_dtable.client", "Publisher": "cross_client_creative_mockup_looker_dtable.publisher", "Media Channel": "cross_client_creative_mockup_looker_dtable.media_channel", "Creative Format": "cross_client_creative_mockup_looker_dtable.creative_format", "Conversion Type": "cross_client_creative_mockup_looker_dtable.conversion_type_select"}
-    row: 49
+    row: 50
     col: 12
     width: 6
     height: 3
@@ -523,7 +523,7 @@
     explore: "data_freshness"
     type: "single_value"
     fields: ["data_freshness.stalest_days_behind"]
-    row: 49
+    row: 50
     col: 18
     width: 6
     height: 3
@@ -548,7 +548,7 @@
     header_font_color: "#FFFFFF"
     header_font_size: "12"
     rows_font_size: "12"
-    row: 52
+    row: 53
     col: 0
     width: 24
     height: 6
@@ -556,11 +556,11 @@
     name: "cd_header"
     type: "text"
     title_text: ""
-    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;background:#111111;color:#fff;border-radius:14px;padding:18px 22px;position:relative;overflow:hidden\"><div style=\"position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:30px solid rgba(255,90,31,.25)\"></div><div style=\"font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#FF5A1F;font-weight:800\">Drill-down · one creative (Ad Key)</div><div style=\"font-size:26px;font-weight:800;margin-top:4px\">Creative detail</div><div style=\"font-size:14px;color:#D8D5D0;margin-top:4px\">Is this creative still working, against what, and where does it convert?</div><div style=\"font-size:12px;color:#9A948D;margin-top:8px\">Set the Creative filter (Ad Key) above, or click a creative on the Overview leaderboard and come back to this tab · same Date and Conversion Type rules</div></div>"
-    row: 58
+    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;background:#111111;color:#fff;border-radius:14px;padding:14px 22px;border-left:6px solid #FF5A1F\"><div style=\"font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#FF5A1F;font-weight:800\">Drill-down · one creative (Ad Key)</div><div style=\"font-size:26px;font-weight:800;margin-top:4px\">Creative detail</div><div style=\"font-size:14px;color:#D8D5D0;margin-top:4px\">Is this creative still working, against what, and where does it convert?</div><div style=\"font-size:12px;color:#9A948D;margin-top:8px\">Until you pick a Creative (Ad Key) in the filter above, this tab shows the top-spending creative of the period · click a creative on the Overview leaderboard to open it · same Date and Conversion Type rules</div></div>"
+    row: 59
     col: 0
     width: 24
-    height: 4
+    height: 5
   - tab_name: "Creative detail"
     name: "cd_ad_preview"
     title: "Creative preview"
@@ -575,10 +575,12 @@
     note_display: "hover"
     note_state: "collapsed"
     note_text: "Rendered from headline, body text, CTA and landing URL. The table has no image or video URL yet."
-    row: 62
+    row: 64
     col: 0
     width: 10
     height: 7
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_attributes"
     title: "Creative attributes"
@@ -588,10 +590,12 @@
     fields: ["creative_scorecard.ad_name", "creative_scorecard.client", "creative_scorecard.publisher", "creative_scorecard.channel", "creative_scorecard.campaign", "creative_scorecard.ad_group", "creative_scorecard.creative_format", "creative_scorecard.creative_type_raw", "creative_scorecard.live_range", "creative_scorecard.peer_group", "creative_scorecard.peer_creatives", "creative_scorecard.signal"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
     show_view_names: false
-    row: 62
+    row: 64
     col: 10
     width: 14
     height: 7
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_d_spend"
     title: "Spend"
@@ -600,7 +604,7 @@
     type: "single_value"
     fields: ["creative_scorecard.spend"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 69
+    row: 71
     col: 0
     width: 4
     height: 3
@@ -613,6 +617,8 @@
     note_text: "USD spend in the period (Currency Code shown on the attributes card)."
     show_comparison: false
     value_format: "$#,##0"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_d_impr"
     title: "Impressions"
@@ -621,7 +627,7 @@
     type: "single_value"
     fields: ["creative_scorecard.impressions"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 69
+    row: 71
     col: 4
     width: 4
     height: 3
@@ -634,6 +640,8 @@
     note_text: "Delivery (Static Metrics) rows."
     show_comparison: false
     value_format: "#,##0"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_d_ctr"
     title: "CTR"
@@ -642,7 +650,7 @@
     type: "single_value"
     fields: ["creative_scorecard.ctr", "creative_scorecard.peer_ctr"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 69
+    row: 71
     col: 8
     width: 4
     height: 3
@@ -659,6 +667,8 @@
     show_comparison_label: true
     comparison_reverse_colors: false
     value_format: "0.00%"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_d_cpm"
     title: "CPM"
@@ -667,7 +677,7 @@
     type: "single_value"
     fields: ["creative_scorecard.cpm", "creative_scorecard.peer_cpm"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 69
+    row: 71
     col: 12
     width: 4
     height: 3
@@ -684,6 +694,8 @@
     show_comparison_label: true
     comparison_reverse_colors: true
     value_format: "$0.00"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_d_vcr"
     title: "VCR"
@@ -692,7 +704,7 @@
     type: "single_value"
     fields: ["creative_scorecard.vcr", "creative_scorecard.peer_vcr"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 69
+    row: 71
     col: 16
     width: 4
     height: 3
@@ -709,6 +721,8 @@
     show_comparison_label: true
     comparison_reverse_colors: false
     value_format: "0.0%"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_d_cpa"
     title: "CPA"
@@ -717,7 +731,7 @@
     type: "single_value"
     fields: ["creative_scorecard.cpa", "creative_scorecard.peer_cpa"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 69
+    row: 71
     col: 20
     width: 4
     height: 3
@@ -734,12 +748,14 @@
     show_comparison_label: true
     comparison_reverse_colors: true
     value_format: "$#,##0.00"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_sec_fatigue"
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">1</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Fatigue curve</span><span style=\"font-size:12.5px;color:#77726C\">CTR by days since first impression · dashed: 70% of its first-7-day CTR (fatigue line)</span></div>"
-    row: 72
+    row: 74
     col: 0
     width: 24
     height: 2
@@ -764,7 +780,7 @@
     x_axis_label: "Days since first impression"
     show_view_names: false
     legend_position: "center"
-    row: 74
+    row: 76
     col: 0
     width: 16
     height: 9
@@ -776,7 +792,7 @@
     type: "single_value"
     fields: ["creative_scorecard.ctr_index"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 74
+    row: 76
     col: 16
     width: 4
     height: 4
@@ -789,6 +805,8 @@
     note_text: "Creative CTR / peer CTR × 100. 100 = peer average. Shown only with ≥ 1,000 impressions."
     show_comparison: false
     value_format: "0"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_i_cpm"
     title: "CPM efficiency index"
@@ -797,7 +815,7 @@
     type: "single_value"
     fields: ["creative_scorecard.cpm_index"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 74
+    row: 76
     col: 20
     width: 4
     height: 4
@@ -810,6 +828,8 @@
     note_text: "Peer CPM / creative CPM × 100. Above 100 = cheaper reach. Shown only with ≥ 1,000 impressions."
     show_comparison: false
     value_format: "0"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_i_vcr"
     title: "VCR index"
@@ -818,7 +838,7 @@
     type: "single_value"
     fields: ["creative_scorecard.vcr_index"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 78
+    row: 80
     col: 16
     width: 4
     height: 5
@@ -831,6 +851,8 @@
     note_text: "Creative VCR / peer VCR × 100. Video only. Shown only with ≥ 1,000 impressions."
     show_comparison: false
     value_format: "0"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_i_cpa"
     title: "CPA efficiency index"
@@ -839,7 +861,7 @@
     type: "single_value"
     fields: ["creative_scorecard.cpa_index"]
     listen: {"Creative": "creative_scorecard.ad_key", "Date": "creative_scorecard.date_filter", "Conversion Type": "creative_scorecard.conversion_type_select"}
-    row: 78
+    row: 80
     col: 20
     width: 4
     height: 5
@@ -852,12 +874,14 @@
     note_text: "Peer CPA / creative CPA × 100. Above 100 = cheaper conversions. Shown only with ≥ 1,000 impressions."
     show_comparison: false
     value_format: "0"
+    sorts: ["creative_scorecard.spend desc"]
+    limit: 1
   - tab_name: "Creative detail"
     name: "cd_sec_conv"
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">2</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Conversions by conversion type</span><span style=\"font-size:12.5px;color:#77726C\">Every type the platform reports for this ad, never added together · click / view split where the platform gives it</span></div>"
-    row: 83
+    row: 85
     col: 0
     width: 24
     height: 2
@@ -880,7 +904,7 @@
     header_font_color: "#FFFFFF"
     header_font_size: "12"
     rows_font_size: "12"
-    row: 85
+    row: 87
     col: 0
     width: 24
     height: 7
@@ -888,17 +912,17 @@
     name: "bm_header"
     type: "text"
     title_text: ""
-    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;background:#111111;color:#fff;border-radius:14px;padding:18px 22px;position:relative;overflow:hidden\"><div style=\"position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:30px solid rgba(255,90,31,.25)\"></div><div style=\"font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#FF5A1F;font-weight:800\">Across clients · indexed, not raw</div><div style=\"font-size:26px;font-weight:800;margin-top:4px\">Cross-client benchmarks</div><div style=\"font-size:14px;color:#D8D5D0;margin-top:4px\">Which formats and creative patterns win everywhere? Each format is scored against its own client × publisher × month baseline (100 = that client's average there), so a B2B and a retail client sit on one chart.</div><div style=\"font-size:12px;color:#9A948D;margin-top:8px\">Cells with fewer than 2 clients or 10 creatives are hidden, so no single client can be identified · Unknown / Other / Performance Max formats are left out · window: the Benchmark window filter (default 90 days)</div></div>"
-    row: 92
+    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;background:#111111;color:#fff;border-radius:14px;padding:14px 22px;border-left:6px solid #FF5A1F\"><div style=\"font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#FF5A1F;font-weight:800\">Across clients · indexed, not raw</div><div style=\"font-size:26px;font-weight:800;margin-top:4px\">Cross-client benchmarks</div><div style=\"font-size:14px;color:#D8D5D0;margin-top:4px\">Which formats and creative patterns win everywhere? Each format is scored against its own client × publisher × month baseline (100 = that client's average there), so a B2B and a retail client sit on one chart.</div><div style=\"font-size:12px;color:#9A948D;margin-top:8px\">Cells with fewer than 2 clients or 10 creatives are hidden, so no single client can be identified · Unknown / Other / Performance Max formats are left out · window: the Benchmark window filter (default 90 days)</div></div>"
+    row: 94
     col: 0
     width: 24
-    height: 4
+    height: 5
   - tab_name: "Benchmarks"
     name: "bm_sec_heat"
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">1</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Format × publisher heatmap</span><span style=\"font-size:12.5px;color:#77726C\">Cell = CTR index (actual vs expected clicks) · darker = stronger · grey = too few clients</span></div>"
-    row: 96
+    row: 99
     col: 0
     width: 24
     height: 2
@@ -927,7 +951,7 @@
     note_display: "hover"
     note_state: "collapsed"
     note_text: "100 * clicks / clicks expected at each client × publisher × month CTR. 130 = 30% more clicks than that client's baseline on that publisher."
-    row: 98
+    row: 101
     col: 0
     width: 24
     height: 8
@@ -936,7 +960,7 @@
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">2</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Where to move budget</span><span style=\"font-size:12.5px;color:#77726C\">Dot = creative · x = spend share vs fair share of its peer group (100 = even split) · y = CTR index · lines at 100</span></div>"
-    row: 106
+    row: 109
     col: 0
     width: 24
     height: 2
@@ -951,19 +975,19 @@
     sorts: ["creative_scorecard.total_spend desc"]
     limit: 500
     size_by_field: "creative_scorecard.total_spend"
-    hidden_fields: []
+    hidden_fields: ["creative_scorecard.ad_name"]
     listen: {"Benchmark window": "creative_scorecard.date_filter", "Client": "creative_scorecard.client_filter", "Media Channel": "creative_scorecard.channel_filter"}
     series_colors: {"creative_scorecard.avg_ctr_index_point": "#FF5A1F"}
     point_style: "circle"
     show_view_names: false
     x_axis_label: "Spend share index (100 = fair share)"
-    x_axis_scale: "log"
-    y_axes: [{"label": "CTR index", "orientation": "left", "series": [{"id": "creative_scorecard.avg_ctr_index_point"}], "type": "log"}]
+    x_axis_scale: "auto"
+    y_axes: [{"label": "CTR index", "orientation": "left", "series": [{"id": "creative_scorecard.avg_ctr_index_point"}], "type": "linear"}]
     reference_lines: [{"reference_type": "line", "line_value": "100", "range_start": "max", "range_end": "min", "margin_top": "deviation", "margin_value": "mean", "margin_bottom": "deviation", "label_position": "right", "color": "#111111", "label": "Peer average"}]
     note_display: "hover"
     note_state: "collapsed"
     note_text: "Top-left: under-funded winners (scale). Top-right: workhorses (protect, watch fatigue). Bottom-left: low-cost tests (let them finish). Bottom-right: budget leaks (refresh or cut)."
-    row: 108
+    row: 111
     col: 0
     width: 15
     height: 10
@@ -983,7 +1007,7 @@
     header_font_color: "#FFFFFF"
     header_font_size: "12"
     rows_font_size: "12"
-    row: 108
+    row: 111
     col: 15
     width: 9
     height: 5
@@ -992,7 +1016,7 @@
     type: "text"
     title_text: ""
     body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.6;color:#3A3A3D;padding:4px 6px\"><div><b style=\"color:#1C8C5E\">Under-funded winners</b> · high index, low spend share → <b>scale</b></div><div><b style=\"color:#111111\">Workhorses</b> · high index, high spend → protect, watch fatigue</div><div><b style=\"color:#77726C\">Low-cost tests</b> · low index, low spend → let tests finish</div><div><b style=\"color:#D2452A\">Budget leaks</b> · low index, high spend → refresh or cut</div></div>"
-    row: 113
+    row: 116
     col: 15
     width: 9
     height: 5
@@ -1001,7 +1025,7 @@
     type: "text"
     title_text: ""
     body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">3</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Format league table</span><span style=\"font-size:12.5px;color:#77726C\">One row per publisher × format · indices are actual vs expected across clients · hidden under 2 clients or 10 creatives</span></div>"
-    row: 118
+    row: 121
     col: 0
     width: 24
     height: 2
@@ -1024,7 +1048,7 @@
     header_font_color: "#FFFFFF"
     header_font_size: "12"
     rows_font_size: "12"
-    row: 120
+    row: 123
     col: 0
     width: 24
     height: 8

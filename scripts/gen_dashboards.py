@@ -52,12 +52,11 @@ def section(name, num, title, sub, row):
 
 def header(title, kicker, question, source_line, row=0, links=""):
     return text("header", (
-        f'<div style="font-family:Inter,system-ui,sans-serif;background:{INK};color:#fff;border-radius:14px;padding:18px 22px;position:relative;overflow:hidden">'
-        f'<div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:30px solid rgba(255,90,31,.25)"></div>'
+        f'<div style="font-family:Inter,system-ui,sans-serif;background:{INK};color:#fff;border-radius:14px;padding:14px 22px;border-left:6px solid {ORANGE}">'
         f'<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:{ORANGE};font-weight:800">{kicker}</div>'
         f'<div style="font-size:26px;font-weight:800;margin-top:4px">{title}</div>'
         f'<div style="font-size:14px;color:#D8D5D0;margin-top:4px">{question}</div>'
-        f'<div style="font-size:12px;color:#9A948D;margin-top:8px">{source_line}{links}</div></div>'), row, height=4)
+        f'<div style="font-size:12px;color:#9A948D;margin-top:8px">{source_line}{links}</div></div>'), row, height=5)
 
 
 def kpi(name, title, fields, listen, row, col, note, explore="creative_performance", width=6, height=3,
@@ -130,7 +129,7 @@ def overview():
                     "conversions = each client's primary conversion unless you pick a Conversion Type",
                     links=f' · click a creative, then the <b style="color:#fff">Creative detail</b> tab'
                           f' · <a href="/extensions/{MODEL}::dept_creative_pulse/" style="color:{ORANGE}">Open the Creative Pulse app →</a>'))
-    r = 4
+    r = 5
     E.append(section("sec_kpi", 1, "Headline numbers", "Selected period vs the same number of days just before", r)); r += 2
     K = [
         ("kpi_spend", "Spend (USD)", "total_spend", False, "SUM(Cost) of USD accounts (Currency Status USD or NOT DESCRIBED)."),
@@ -246,8 +245,8 @@ def detail():
     E = []
     E.append(header("Creative detail", "Drill-down · one creative (Ad Key)",
                     "Is this creative still working, against what, and where does it convert?",
-                    "Set the Creative filter (Ad Key) above, or click a creative on the Overview leaderboard and come back to this tab · same Date and Conversion Type rules"))
-    r = 4
+                    "Until you pick a Creative (Ad Key) in the filter above, this tab shows the top-spending creative of the period · click a creative on the Overview leaderboard to open it · same Date and Conversion Type rules"))
+    r = 5
     E.append({"name": "ad_preview", "title": "Creative preview", "model": MODEL, "explore": S, "type": "single_value",
               "fields": [s("ad_preview"), s("publisher"), s("creative_format"), s("headline"), s("landing_url"), s("body_text"), s("call_to_action")],
               "hidden_fields": [s("publisher"), s("creative_format"), s("headline"), s("landing_url"), s("body_text"), s("call_to_action")],
@@ -318,6 +317,10 @@ def detail():
               "show_view_names": False, "table_theme": "white", "header_background_color": INK, "header_font_color": "#FFFFFF",
               "header_font_size": "12", "rows_font_size": "12",
               "row": r, "col": 0, "width": 24, "height": 7})
+    for e in E:
+        if e.get("explore") == S:
+            e["sorts"] = [s("spend") + " desc"]
+            e["limit"] = 1
     F = [
         {"name": "Creative", "title": "Creative (Ad Key)", "type": "field_filter", "default_value": "", "allow_multiple_values": False,
          "required": False, "ui_config": {"type": "advanced", "display": "popover"},
@@ -342,7 +345,7 @@ def benchmarks():
                     "baseline (100 = that client's average there), so a B2B and a retail client sit on one chart.",
                     "Cells with fewer than 2 clients or 10 creatives are hidden, so no single client can be identified · "
                     "Unknown / Other / Performance Max formats are left out · window: the Benchmark window filter (default 90 days)"))
-    r = 4
+    r = 5
     E.append(section("sec_heat", 1, "Format × publisher heatmap", "Cell = CTR index (actual vs expected clicks) · darker = stronger · grey = too few clients", r)); r += 2
     E.append({"name": "heatmap", "title": "Format × publisher · CTR index", "model": MODEL, "explore": FB, "type": "looker_grid",
               "fields": [fb("creative_format"), fb("publisher"), fb("ctr_index"), fb("clients")], "pivots": [fb("publisher")],
@@ -368,10 +371,10 @@ def benchmarks():
     E.append({"name": "quadrant", "title": "Budget quadrants", "model": MODEL, "explore": S, "type": "looker_scatter",
               "fields": [s("ad_name"), s("avg_spend_share_index_point"), s("avg_ctr_index_point"), s("total_spend")],
               "filters": {s("is_ranked"): "Yes", s("peer_creatives"): ">=2", s("spend"): ">0"}, "sorts": [s("total_spend") + " desc"], "limit": 500,
-              "size_by_field": s("total_spend"), "hidden_fields": [], "listen": LS,
+              "size_by_field": s("total_spend"), "hidden_fields": [s("ad_name")], "listen": LS,
               "series_colors": {s("avg_ctr_index_point"): ORANGE}, "point_style": "circle", "show_view_names": False,
-              "x_axis_label": "Spend share index (100 = fair share)", "x_axis_scale": "log",
-              "y_axes": [{"label": "CTR index", "orientation": "left", "series": [{"id": s("avg_ctr_index_point")}], "type": "log"}],
+              "x_axis_label": "Spend share index (100 = fair share)", "x_axis_scale": "auto",
+              "y_axes": [{"label": "CTR index", "orientation": "left", "series": [{"id": s("avg_ctr_index_point")}], "type": "linear"}],
               "reference_lines": [{"reference_type": "line", "line_value": "100", "range_start": "max", "range_end": "min",
                                    "margin_top": "deviation", "margin_value": "mean", "margin_bottom": "deviation",
                                    "label_position": "right", "color": INK, "label": "Peer average"}],

@@ -44,6 +44,23 @@ explore: creative_history {
     filters: [cross_client_creative_mockup_looker_dtable.ad_key: ""]
   }
 
+  # No creative picked yet: show the top-spending creative of the period (USD rule), the same one
+  # the Creative detail tiles on creative_scorecard show (sorted by spend, limit 1).
+  sql_always_where:
+    {% if cross_client_creative_mockup_looker_dtable.ad_key._is_filtered %} 1 = 1
+    {% else %}
+    ${cross_client_creative_mockup_looker_dtable.ad_key} = (
+      SELECT t."Ad_Key"
+      FROM @{creative_table} t
+      WHERE t."Date" >= COALESCE(CAST({% date_start cross_client_creative_mockup_looker_dtable.date_filter %} AS DATE), DATEADD(day, -29, CURRENT_DATE()))
+        AND t."Date" <  COALESCE(CAST({% date_end cross_client_creative_mockup_looker_dtable.date_filter %} AS DATE), DATEADD(day, 1, CURRENT_DATE()))
+        AND COALESCE(t."Currency_Status", 'NOT DESCRIBED') IN (@{usd_statuses})
+        AND t."Ad_Key" IS NOT NULL
+      GROUP BY t."Ad_Key"
+      ORDER BY SUM(COALESCE(t."Cost", 0)) DESC
+      LIMIT 1)
+    {% endif %} ;;
+
   join: creative_life {
     type: left_outer
     relationship: many_to_one

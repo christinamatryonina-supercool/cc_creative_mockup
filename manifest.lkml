@@ -91,21 +91,21 @@ application: dept_creative_pulse {
   }
 }
 
-# Reporting Suite · Creative: Looker Data App (gstatic runtime 1.2.0, native ES module), the Checkr
-# Reporting Suite look over the same Creative logic. Source: apps/reporting-suite-creative (npm run build).
+# Reporting Suite · Creative: Looker extension in the Checkr Reporting Suite look over the same
+# Creative logic. Source: apps/reporting-suite-creative (npm run build -> one classic IIFE script).
 application: reporting_suite_creative {
   label: "Reporting Suite · Creative"
   file: "extensions/reporting_suite_creative.js"
   mount_points: {
+    dashboard_vis: no
     dashboard_tile: yes
     standalone: yes
   }
   entitlements: {
-    core_api_methods: ["run_inline_query", "me", "all_lookml_models", "lookml_model_explore", "dashboard", "dashboard_element"]
-    use_embeds: no
-    use_form_submit: no
-    use_downloads: no
+    core_api_methods: ["run_inline_query", "me"]
+    navigation: yes
     new_window: yes
-    external_api_urls: ["https://www.gstatic.com"]
+    use_embeds: no
+    local_storage: no
   }
 }

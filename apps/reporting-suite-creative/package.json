@@ -2,7 +2,7 @@
   "name": "reporting-suite-creative",
   "version": "1.0.0",
   "private": true,
-  "description": "Reporting Suite · Creative: Looker Data App (gstatic runtime) for LookML project cc_creative_mockup. Shares the Creative logic in ../creative-pulse/src.",
+  "description": "Reporting Suite · Creative: Looker extension (Checkr Reporting Suite look) for LookML project cc_creative_mockup. Shares the Creative logic in ../creative-pulse/src.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -11,5 +11,9 @@
   },
   "devDependencies": {
     "esbuild": "^0.24.0"
+  },
+  "dependencies": {
+    "@looker/extension-sdk": "^24.20.0",
+    "@looker/sdk": "^24.20.0"
   }
 }
