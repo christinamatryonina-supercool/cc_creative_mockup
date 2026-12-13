@@ -168,7 +168,7 @@ view: +cross_client_geo_mockup_looker_dtable {
     value_format_name: decimal_0
   }
 
-  measure: conversion_value {
+  measure: total_conversion_value {
     label: "Conversion Value"
     type: sum
     sql: ${selected_value_row} ;;
@@ -216,7 +216,7 @@ view: +cross_client_geo_mockup_looker_dtable {
   measure: roas {
     label: "ROAS"
     type: number
-    sql: ${conversion_value} / NULLIF(${total_spend}, 0) ;;
+    sql: ${total_conversion_value} / NULLIF(${total_spend}, 0) ;;
     value_format_name: decimal_2
   }
 

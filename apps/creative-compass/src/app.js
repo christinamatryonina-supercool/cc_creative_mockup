@@ -120,7 +120,7 @@ export function createApp(root, api, host = {}) {
       // Daily CTR of the top refresh priorities (all geos, main table) for the wear-out curves.
       const keys = [...new Set(top.map((r) => val(r, c('ad_key'))).filter(Boolean))].slice(0, 4);
       const curves = keys.length ? await run('perf', [b('ad_key'), b('date_date'), b('total_impressions'), b('ctr')],
-        { [b('date_filter')]: '35 days', [b('ad_key')]: keys.map(escFilter).join(',') }, [`${b('date_date')} asc`], 500, { date: false }).catch(() => []) : [];
+        { [b('date_filter')]: '35 days', [b('date_date')]: '35 days', [b('ad_key')]: keys.map(escFilter).join(',') }, [`${b('date_date')} asc`], 500, { date: false }).catch(() => []) : [];
       return { kpi: kpi[0] || {}, matrix, top, drivers, trend, dots, curves };
     },
     async where() {
