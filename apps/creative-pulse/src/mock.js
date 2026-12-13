@@ -45,6 +45,8 @@ function rowsFor({ explore, fields, filters }) {
     const list = key ? creatives.filter((c) => c.ad_key === key[1]) : creatives;
     return list.map((c) => Object.fromEntries(fields.map((f) => [f, c[short(f)] ?? null])));
   }
+  if (explore === 'creative_fatigue') return cfiRows(fields, filters);
+  if (explore === 'creative_geo') return geoRows(fields, filters);
   if (explore === 'data_freshness') {
     return PUBS.flatMap((p, i) => ['Delivery', 'Conversions'].map((t) => ({
       'data_freshness.publisher': p, 'data_freshness.feed_type': t, 'data_freshness.source': `${p} ${t === 'Delivery' ? 'Static Metrics' : 'Conversion'}`,
@@ -122,6 +124,83 @@ function rowsFor({ explore, fields, filters }) {
     if (n.endsWith('_prev')) return [f, v * (0.85 + rnd() * 0.25)];
     return [f, v];
   }))];
+}
+
+// ---- Creative Fatigue (cfi) and Geo mocks
+const GEOS = ['United States', 'Canada', 'United Kingdom', 'Germany', 'Australia', 'Japan', 'France', 'India', 'Brazil', 'Netherlands'];
+const STATES = ['California, US', 'Texas, US', 'New York, US', 'Florida, US', 'Illinois, US', 'Washington, US', 'Georgia, US', 'Ohio, US'];
+const geoPubs = PUBS.filter((p) => p !== 'LinkedIn' && p !== 'Reddit');
+const cfiBase = creatives.slice(0, 90).flatMap((cr, i) => {
+  const geos = cr.publisher === 'LinkedIn' || cr.publisher === 'Reddit' ? [] : GEOS.slice(0, 1 + (i % 4));
+  return geos.map((gv, j) => {
+    const sp = Math.round(cr.spend / 30 * (j === 0 ? 0.7 : 0.1) * (0.6 + rnd()));
+    const enough = sp > 120 && rnd() > 0.12;
+    const comp = { s_freq: ['Google Ads', 'Microsoft Ads'].includes(cr.publisher) ? null : Math.round(rnd() ** 1.6 * 100),
+      s_ctr: rnd() < 0.15 ? null : Math.round(rnd() ** 1.4 * 100), s_cpm: Math.round(rnd() ** 2 * 100), s_cpa: rnd() < 0.35 ? null : Math.round(rnd() ** 2 * 100) };
+    const W = { s_freq: 0.35, s_ctr: 0.3, s_cpm: 0.2, s_cpa: 0.15 };
+    let num = 0, den = 0;
+    for (const [k, w] of Object.entries(W)) if (comp[k] != null) { num += w * comp[k]; den += w; }
+    const score = enough && den ? num / den : null;
+    const partial = enough && (comp.s_ctr == null || comp.s_cpa == null || comp.s_cpm == null || (comp.s_freq == null && !['Google Ads', 'Microsoft Ads'].includes(cr.publisher)));
+    const lvl = score == null ? 'Insufficient data' : score >= 70 ? 'High' : score >= 40 ? 'Medium' : 'Low';
+    const drv = score == null ? null : ['Frequency (proxy)', 'CTR decline', 'CPM increase', 'CPA increase'][Object.keys(W).reduce((bi, k, ki, arr) => ((W[k] * (comp[k] || 0)) > (W[arr[bi]] * (comp[arr[bi]] || 0)) ? ki : bi), 0)];
+    return { ad_key: cr.ad_key, ad_name: cr.ad_name, publisher: cr.publisher, client: cr.client, campaign: cr.campaign, geo_value: gv,
+      cfi_score: score, cfi_partial: partial ? 'Yes' : 'No', has_score: score == null ? 'No' : 'Yes', fatigue_level: lvl,
+      recommended_action: { High: 'Refresh required next sprint', Medium: 'Add to next creative brief', Low: 'No refresh needed' }[lvl] || 'Insufficient data',
+      level_rank: { High: 3, Medium: 2, Low: 1 }[lvl] || 0, spend_l7_value: sp, spend_l7: sp, main_driver: drv, freq_source: comp.s_freq == null ? 'not applicable' : 'proxy', ...comp };
+  });
+});
+
+function cfiRows(fields, filters) {
+  const F = fields.map(short);
+  const want = (k) => fields.find((f) => short(f) === k);
+  let rows = cfiBase;
+  const fv = (k) => Object.entries(filters).find(([f]) => short(f) === k)?.[1];
+  if (fv('client')) rows = rows.filter((r) => r.client === fv('client'));
+  if (fv('publisher')) rows = rows.filter((r) => r.publisher === fv('publisher'));
+  if (fv('has_score') === 'Yes') rows = rows.filter((r) => r.cfi_score != null);
+  const agg = (rs) => {
+    const sc = rs.filter((r) => r.cfi_score != null);
+    const w = sc.reduce((a, r) => a + r.spend_l7_value, 0);
+    const hi = sc.filter((r) => r.cfi_score >= 70);
+    const spAll = rs.reduce((a, r) => a + r.spend_l7_value, 0);
+    return { cfi_weighted: w ? sc.reduce((a, r) => a + r.cfi_score * r.spend_l7_value, 0) / w : null, any_partial: rs.some((r) => r.cfi_partial === 'Yes') ? 1 : 0,
+      scored_creatives: sc.length, high_creatives: hi.length, medium_creatives: sc.filter((r) => r.cfi_score >= 40 && r.cfi_score < 70).length,
+      insufficient_creatives: rs.length - sc.length, spend_l7: spAll, spend_l7_high: hi.reduce((a, r) => a + r.spend_l7_value, 0),
+      share_spend_high: w ? hi.reduce((a, r) => a + r.spend_l7_value, 0) / w : null, share_partial: sc.length ? sc.filter((r) => r.cfi_partial === 'Yes').length / sc.length : null,
+      as_of_date: '2026-12-12' };
+  };
+  const measures = ['cfi_weighted', 'any_partial', 'scored_creatives', 'high_creatives', 'medium_creatives', 'insufficient_creatives', 'spend_l7', 'spend_l7_high', 'share_spend_high', 'share_partial', 'as_of_date'];
+  const dims = F.filter((k) => !measures.includes(k));
+  if (!dims.length) { const a = agg(rows); return [Object.fromEntries(fields.map((f) => [f, a[short(f)] ?? null]))]; }
+  if (dims.includes('ad_key')) {
+    const sorted = [...rows].sort((a, x) => (x.level_rank - a.level_rank) || ((x.cfi_score ?? -1) - (a.cfi_score ?? -1)) || (x.spend_l7_value - a.spend_l7_value));
+    return sorted.map((r) => Object.fromEntries(fields.map((f) => [f, r[short(f)] ?? null])));
+  }
+  const groups = new Map();
+  for (const r of rows) { const k = dims.map((d) => r[d]).join('|'); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  return [...groups.values()].map((rs) => { const a = agg(rs); return Object.fromEntries(fields.map((f) => { const k = short(f); return [f, dims.includes(k) ? rs[0][k] : a[k] ?? null]; })); })
+    .sort((a, x) => (x[want('spend_l7')] || 0) - (a[want('spend_l7')] || 0));
+}
+
+function geoRows(fields, filters) {
+  const F = fields.map(short);
+  const has = (n) => F.includes(n);
+  const gl = [...STATES, ...GEOS.slice(1)];
+  const sp = (i) => 9e5 / (1 + i * 0.7);
+  if (has('ad_key')) {
+    return gl.flatMap((gv, i) => creatives.slice(0, 25).filter(() => rnd() < 0.4).map((cr) => ({ 'geo.geo': gv, 'geo.ad_key': cr.ad_key, 'creative_attributes.ad_name': cr.ad_name,
+      'geo.publisher': cr.publisher, 'creative_attributes.creative_format': cr.creative_format, 'geo.total_spend': sp(i) * (0.05 + rnd() * 0.3),
+      'geo.total_impressions': 1e5 * rnd() + 5000, 'geo.ctr': 0.004 + rnd() * 0.02, 'geo.cpa': 60 + rnd() * 300 })));
+  }
+  if (has('country') && has('publisher')) {
+    return GEOS.flatMap((cn, i) => geoPubs.map((p) => ({ 'geo.country': cn, 'geo.publisher': p, 'geo.total_spend': (i === 0 ? 3e6 : sp(i)) * rnd() })));
+  }
+  if (has('geo')) {
+    return gl.map((gv, i) => ({ 'geo.geo': gv, 'geo.total_spend': sp(i), 'geo.total_impressions': sp(i) * 80, 'geo.ctr': 0.006 + rnd() * 0.012, 'geo.cpm': 8 + rnd() * 20,
+      'geo.conversions': Math.round(sp(i) / (80 + rnd() * 200)), 'geo.cpa': 80 + rnd() * 200, 'geo.active_creatives': Math.round(20 + rnd() * 300) }));
+  }
+  return [{ 'geo.total_spend': 3.7e6, 'geo.countries': 41, 'geo.us_states': 51, 'geo.share_spend_unknown_country': 0.012, 'geo.ctr': 0.0102, 'geo.cpa': 176, 'geo.conversions': 19800 }];
 }
 
 export const mockApi = {

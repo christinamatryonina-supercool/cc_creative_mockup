@@ -9,6 +9,8 @@ export const EX = {
   score: 'creative_scorecard',
   bench: 'format_benchmarks',
   fresh: 'data_freshness',
+  geo: 'creative_geo',
+  cfi: 'creative_fatigue',
 };
 // The one LookML dashboard (tabs Overview · Creative detail · Benchmarks).
 export const DASH = 'cc_creative_mockup::creative_dashboard';
@@ -18,6 +20,9 @@ export const b = (n) => `${B}.${n}`;
 export const s = (n) => `creative_scorecard.${n}`;
 export const fb = (n) => `format_benchmarks.${n}`;
 export const fr = (n) => `data_freshness.${n}`;
+export const g = (n) => `geo.${n}`;
+export const c = (n) => `cfi.${n}`;
+export const ca = (n) => `creative_attributes.${n}`;
 
 export const PERIODS = [
   { key: 'd7', label: '7D', expr: '7 days' },
@@ -37,13 +42,33 @@ export const BENCH_PERIODS = [
 
 // Filters in the control bar -> field per explore. null = the explore cannot take it.
 export const FILTER_FIELDS = {
-  client: { perf: b('client'), history: null, score: s('client_filter'), bench: fb('client_filter') },
-  publisher: { perf: b('publisher'), history: null, score: s('publisher_filter'), bench: null },
-  channel: { perf: b('media_channel'), history: null, score: s('channel_filter'), bench: fb('channel_filter') },
-  format: { perf: b('creative_format'), history: null, score: s('format_filter'), bench: null },
-  conv: { perf: b('conversion_type_select'), history: b('conversion_type_select'), score: s('conversion_type_select'), bench: null },
+  client: { perf: b('client'), history: null, score: s('client_filter'), bench: fb('client_filter'), geo: g('client'), cfi: c('client') },
+  publisher: { perf: b('publisher'), history: null, score: s('publisher_filter'), bench: null, geo: g('publisher'), cfi: c('publisher') },
+  channel: { perf: b('media_channel'), history: null, score: s('channel_filter'), bench: fb('channel_filter'), geo: ca('media_channel'), cfi: ca('media_channel') },
+  format: { perf: b('creative_format'), history: null, score: s('format_filter'), bench: null, geo: null, cfi: null },
+  conv: { perf: b('conversion_type_select'), history: b('conversion_type_select'), score: s('conversion_type_select'), bench: null, geo: g('conversion_type_select'), cfi: null },
 };
-export const DATE_FIELD = { perf: b('date_filter'), history: b('date_filter'), score: s('date_filter'), bench: fb('date_filter') };
+export const DATE_FIELD = { perf: b('date_filter'), history: b('date_filter'), score: s('date_filter'), bench: fb('date_filter'), geo: g('date_date') };
+
+// Creative Fatigue Index (views/cfi.view.lkml, thresholds in manifest.lkml).
+export const CFI_GEO = [
+  { key: 'country', label: 'Country' },
+  { key: 'state', label: 'US state' },
+  { key: 'all', label: 'All geos' },
+];
+export const CFI_LEVELS = {
+  High: { tone: 'bad', action: 'Refresh required next sprint' },
+  Medium: { tone: 'warn', action: 'Add to next creative brief' },
+  Low: { tone: 'good', action: 'No refresh needed' },
+  'Insufficient data': { tone: 'mute', action: 'Insufficient data' },
+};
+export const CFI_COMPONENTS = [
+  { k: 's_freq', label: 'Frequency', w: 0.35, color: '#7B5BE3' },
+  { k: 's_ctr', label: 'CTR decline', w: 0.30, color: '#FF5A1F' },
+  { k: 's_cpm', label: 'CPM increase', w: 0.20, color: '#3D7BD9' },
+  { k: 's_cpa', label: 'CPA increase', w: 0.15, color: '#1E1E1E' },
+];
+export const cfiTone = (v) => (v == null || v === '' ? 'mute' : Number(v) >= 70 ? 'bad' : Number(v) >= 40 ? 'warn' : 'good');
 
 // good: up | down | none. fmt: see format.js.
 export const KPIS = [
@@ -107,5 +132,7 @@ export const GLOSSARY = [
   ['Signal', 'Scale (index ≥ 120, under-funded) · Fatigue (CTR −30% vs first 7 days) · Watch (index < 80) · Hold · Learning (< 1,000 impressions).'],
   ['Format benchmark', 'Each creative-month against its client × publisher × month baseline: actual ÷ expected × 100. Hidden under 2 clients or 10 creatives.'],
   ['Spend', 'USD accounts only. Meta and Reddit (Currency Status NOT DESCRIBED) bill in USD and count.'],
+  ['Creative Fatigue Index (CFI)', '0-100 per creative × platform × geo: 35% frequency (a proxy until reach lands) + 30% CTR decline + 20% CPM increase + 15% CPA increase, last 7 days vs days 8-35. Only the worse direction counts. Low < 40 · Medium 40-70 · High ≥ 70. * = partial (a component missing, its weight spread over the others). Below the volume floor: Insufficient data.'],
+  ['Geo', 'Country and US state from the geo table. Not included: LinkedIn and Reddit (no geo reporting), Microsoft PMax and ~1% of Google spend; The Trade Desk is indicative. Totals are a little below the other tabs.'],
   ['Conversions', 'One type at a time: the picked type, or each client × publisher\'s primary conversion (manifest.lkml).'],
 ];
