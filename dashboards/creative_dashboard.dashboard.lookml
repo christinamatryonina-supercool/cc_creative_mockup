@@ -1,7 +1,7 @@
 ---
 - dashboard: creative_dashboard
   title: "Cross-Client Creative Performance"
-  description: "Which creatives earn their spend, on which publishers, in which formats. Tabs: Overview, Creative detail, Benchmarks."
+  description: "Which creatives earn their spend, on which publishers, in which formats. Tabs: Overview, Creative detail, Benchmarks, Geo."
   layout: newspaper
   preferred_viewer: dashboards-next
   crossfilter_enabled: false
@@ -14,6 +14,8 @@
     label: "Creative detail"
   - name: "Benchmarks"
     label: "Benchmarks"
+  - name: "Geo"
+    label: "Geo"
   elements:
   - tab_name: "Overview"
     name: "ov_header"
@@ -1052,6 +1054,239 @@
     col: 0
     width: 24
     height: 8
+  - tab_name: "Geo"
+    name: "geo_header"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;background:#111111;color:#fff;border-radius:14px;padding:14px 22px;border-left:6px solid #FF5A1F\"><div style=\"font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#FF5A1F;font-weight:800\">Geo · country and US state</div><div style=\"font-size:26px;font-weight:800;margin-top:4px\">Where creatives deliver</div><div style=\"font-size:14px;color:#D8D5D0;margin-top:4px\">Which countries and states take the spend, and where does each creative work best?</div><div style=\"font-size:12px;color:#9A948D;margin-top:8px\">Source: CrossClient_Geo_Mockup_Looker_dtable · not in this tab: LinkedIn and Reddit (no geo reporting), Microsoft PMax (~14% of Microsoft spend) and ~1% of Google spend · The Trade Desk is indicative · so totals are a little below the Overview tab</div></div>"
+    row: 131
+    col: 0
+    width: 24
+    height: 5
+  - tab_name: "Geo"
+    name: "geo_g_spend"
+    title: "Spend with geo"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "single_value"
+    fields: ["geo.total_spend"]
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    row: 136
+    col: 0
+    width: 6
+    height: 3
+    custom_color_enabled: true
+    custom_color: "#111111"
+    show_single_value_title: true
+    single_value_title: "Spend with geo"
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "USD spend in the geo table for the filters. Lower than Overview: see the coverage notes in the header."
+    show_comparison: false
+  - tab_name: "Geo"
+    name: "geo_g_countries"
+    title: "Countries with spend"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "single_value"
+    fields: ["geo.countries"]
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    row: 136
+    col: 6
+    width: 6
+    height: 3
+    custom_color_enabled: true
+    custom_color: "#111111"
+    show_single_value_title: true
+    single_value_title: "Countries with spend"
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Distinct countries (Unknown left out)."
+    show_comparison: false
+  - tab_name: "Geo"
+    name: "geo_g_states"
+    title: "US states with spend"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "single_value"
+    fields: ["geo.us_states"]
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    row: 136
+    col: 12
+    width: 6
+    height: 3
+    custom_color_enabled: true
+    custom_color: "#111111"
+    show_single_value_title: true
+    single_value_title: "US states with spend"
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Only publishers that report US states (Google, Meta, DV360, Microsoft, TTD)."
+    show_comparison: false
+  - tab_name: "Geo"
+    name: "geo_g_unknown"
+    title: "Spend with unknown country"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "single_value"
+    fields: ["geo.share_spend_unknown_country"]
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    row: 136
+    col: 18
+    width: 6
+    height: 3
+    custom_color_enabled: true
+    custom_color: "#111111"
+    show_single_value_title: true
+    single_value_title: "Spend with unknown country"
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Share of geo spend the publisher could not place in a country."
+    show_comparison: false
+  - tab_name: "Geo"
+    name: "geo_sec_maps"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">1</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Spend by country and US state</span><span style=\"font-size:12.5px;color:#77726C\">Darker = more spend · hover for CTR and CPA</span></div>"
+    row: 139
+    col: 0
+    width: 24
+    height: 2
+  - tab_name: "Geo"
+    name: "geo_map_country"
+    title: "Spend by country"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "looker_geo_choropleth"
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    map_plot_mode: "points"
+    heatmap_gridlines: false
+    quantize_colors: false
+    colors: ["#FFE2D6", "#FFB899", "#FF5A1F", "#B8360A"]
+    outer_border_color: "#FFFFFF"
+    inner_border_color: "#FFFFFF"
+    map: "world"
+    fields: ["geo.country", "geo.total_spend", "geo.ctr", "geo.cpa"]
+    sorts: ["geo.total_spend desc"]
+    limit: 500
+    filters: {"geo.country": "-Unknown"}
+    row: 141
+    col: 0
+    width: 12
+    height: 9
+  - tab_name: "Geo"
+    name: "geo_map_state"
+    title: "Spend by US state"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "looker_geo_choropleth"
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    map_plot_mode: "points"
+    heatmap_gridlines: false
+    quantize_colors: false
+    colors: ["#FFE2D6", "#FFB899", "#FF5A1F", "#B8360A"]
+    outer_border_color: "#FFFFFF"
+    inner_border_color: "#FFFFFF"
+    map: "usa"
+    fields: ["geo.state", "geo.total_spend", "geo.ctr", "geo.cpa"]
+    sorts: ["geo.total_spend desc"]
+    limit: 60
+    filters: {"geo.state": "-NULL"}
+    row: 141
+    col: 12
+    width: 12
+    height: 9
+  - tab_name: "Geo"
+    name: "geo_sec_geo_table"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">2</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Geo league table</span><span style=\"font-size:12.5px;color:#77726C\">One row per country (US split by state where reported) · sorted by spend</span></div>"
+    row: 150
+    col: 0
+    width: 24
+    height: 2
+  - tab_name: "Geo"
+    name: "geo_geo_table"
+    title: "Geo league table"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "looker_grid"
+    fields: ["geo.geo", "geo.total_spend", "geo.total_impressions", "geo.ctr", "geo.cpm", "geo.conversions", "geo.cpa", "geo.active_creatives"]
+    sorts: ["geo.total_spend desc"]
+    limit: 100
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    show_view_names: false
+    table_theme: "white"
+    header_background_color: "#111111"
+    header_font_color: "#FFFFFF"
+    header_font_size: "12"
+    rows_font_size: "12"
+    truncate_column_names: false
+    series_cell_visualizations: {"geo.total_spend": {"is_active": true, "palette": {"palette_id": "dept-orange", "collection_id": "custom", "custom_colors": ["#FFE2D6", "#FF5A1F"]}}}
+    show_row_numbers: true
+    row: 152
+    col: 0
+    width: 14
+    height: 10
+  - tab_name: "Geo"
+    name: "geo_geo_publisher"
+    title: "Spend by country × publisher"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "looker_bar"
+    fields: ["geo.country", "geo.publisher", "geo.total_spend"]
+    pivots: ["geo.publisher"]
+    sorts: ["geo.total_spend desc 0", "geo.publisher"]
+    limit: 12
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    filters: {"geo.country": "-Unknown"}
+    stacking: "normal"
+    show_value_labels: false
+    series_colors: {"Google Ads - geo.total_spend": "#1E1E1E", "Meta - geo.total_spend": "#7B5BE3", "LinkedIn - geo.total_spend": "#3D7BD9", "Microsoft Ads - geo.total_spend": "#2FB5BA", "DV360 - geo.total_spend": "#B5C665", "The Trade Desk - geo.total_spend": "#56BBE5", "Reddit - geo.total_spend": "#E7A33E"}
+    show_view_names: false
+    legend_position: "center"
+    x_axis_gridlines: false
+    y_axis_gridlines: true
+    row: 152
+    col: 14
+    width: 10
+    height: 10
+  - tab_name: "Geo"
+    name: "geo_sec_geo_creatives"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">3</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Best creatives per geo</span><span style=\"font-size:12.5px;color:#77726C\">Each creative's spend, CTR and CPA in each country / state · use it to localise briefs</span></div>"
+    row: 162
+    col: 0
+    width: 24
+    height: 2
+  - tab_name: "Geo"
+    name: "geo_geo_creatives"
+    title: "Creatives by geo"
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    type: "looker_grid"
+    fields: ["geo.geo", "creative_attributes.ad_name", "geo.publisher", "creative_attributes.creative_format", "geo.total_spend", "geo.total_impressions", "geo.ctr", "geo.conversions", "geo.cpa"]
+    filters: {"geo.total_impressions": ">=1000"}
+    sorts: ["geo.total_spend desc"]
+    limit: 200
+    listen: {"Date": "geo.date_date", "Client": "geo.client", "Publisher": "geo.publisher", "Conversion Type": "geo.conversion_type_select", "Country": "geo.country", "Location Type": "geo.location_type"}
+    show_view_names: false
+    table_theme: "white"
+    header_background_color: "#111111"
+    header_font_color: "#FFFFFF"
+    header_font_size: "12"
+    rows_font_size: "12"
+    truncate_column_names: false
+    series_labels: {"creative_attributes.ad_name": "Creative", "creative_attributes.creative_format": "Format"}
+    series_cell_visualizations: {"geo.total_spend": {"is_active": true, "palette": {"palette_id": "dept-orange", "collection_id": "custom", "custom_colors": ["#FFE2D6", "#FF5A1F"]}}}
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Rows with at least 1,000 impressions. Creative name and format come from the main creative table (same Ad Key)."
+    row: 164
+    col: 0
+    width: 24
+    height: 12
   filters:
   - name: "Date"
     title: "Date"
@@ -1143,3 +1378,23 @@
     model: "cc_creative_mockup"
     explore: "format_benchmarks"
     field: "format_benchmarks.date_filter"
+  - name: "Country"
+    title: "Country"
+    type: "field_filter"
+    default_value: ""
+    allow_multiple_values: true
+    required: false
+    ui_config: {"type": "tag_list", "display": "popover"}
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    field: "geo.country"
+  - name: "Location Type"
+    title: "Location type (Google)"
+    type: "field_filter"
+    default_value: ""
+    allow_multiple_values: false
+    required: false
+    ui_config: {"type": "dropdown_menu", "display": "popover"}
+    model: "cc_creative_mockup"
+    explore: "creative_geo"
+    field: "geo.location_type"

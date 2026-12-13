@@ -3,6 +3,7 @@ label: "DEPT · Cross-Client Creative"
 
 # Base table view first, then the refinements and derived views.
 include: "/views/cross_client_creative_mockup_looker_dtable.view.lkml"
+include: "/views/cross_client_geo_mockup_looker_dtable.view.lkml"
 include: "/views/**/*.view.lkml"
 include: "/dashboards/**/*.dashboard.lookml"
 
@@ -99,6 +100,30 @@ explore: format_benchmarks {
 explore: data_freshness {
   label: "Data Freshness"
   description: "Latest date loaded per publisher and source. Flags a broken feed."
+}
+
+# ---------------------------------------------------------------------------
+# 6. Creative · Geo: where creatives deliver (country, US state).
+#    Separate table (CrossClient_Geo_Mockup_Looker_dtable). Coverage is not
+#    complete: LinkedIn and Reddit have no geo; Microsoft PMax and ~1% of
+#    Google spend are missing; The Trade Desk is indicative. Totals will not
+#    match the main dashboard exactly.
+# ---------------------------------------------------------------------------
+explore: creative_geo {
+  from: cross_client_geo_mockup_looker_dtable
+  view_name: geo
+  label: "Creative · Geo"
+  description: "Spend, delivery and conversions by country and US state, per client, publisher, campaign and creative. LinkedIn and Reddit are not included (no geo reporting); Microsoft PMax and ~1% of Google spend have no geo. Google's Location Type: keep both for totals, or pick LOCATION_OF_PRESENCE for where people actually were."
+
+  always_filter: {
+    filters: [geo.date_date: "30 days"]
+  }
+
+  join: creative_attributes {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${geo.ad_key} = ${creative_attributes.ad_key} ;;
+  }
 }
 
 # Raw explore on the generated view, for debugging and reconciliation only.

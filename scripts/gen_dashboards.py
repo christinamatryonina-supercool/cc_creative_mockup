@@ -1,9 +1,10 @@
 """Generate the LookML dashboards in dashboards/.
 
-    creative_dashboard     one dashboard, three tabs (the wireframe's three pages):
+    creative_dashboard     one dashboard, four tabs:
                              Overview         KPIs, trends, format mix, leaderboard, data health
                              Creative detail  one creative: preview, peer indices, fatigue curve, conversions by type
                              Benchmarks       format x publisher heatmap, budget quadrants, format league table
+                             Geo              spend maps (country, US state), geo league table, creatives by geo
     creative_pulse         the DEPT Creative Pulse app in one full-width extension tile
     reporting_suite_creative  the Reporting Suite · Creative Data App in one full-width extension tile
 
@@ -33,6 +34,7 @@ FORMATS = {
 b = lambda n: f"{B}.{n}"
 s = lambda n: f"{S}.{n}"
 fb = lambda n: f"{FB}.{n}"
+g = lambda n: f"geo.{n}"
 
 
 # ---------------------------------------------------------------- helpers
@@ -419,7 +421,76 @@ def benchmarks():
     return F, E
 
 
-# ======================================================================== 4. App
+# ======================================================================== 4. Geo
+
+def geo():
+    L = {"Date": g("date_date"), "Client": g("client"), "Publisher": g("publisher"),
+         "Conversion Type": g("conversion_type_select"), "Country": g("country"), "Location Type": g("location_type")}
+    GRID = {"show_view_names": False, "table_theme": "white", "header_background_color": INK, "header_font_color": "#FFFFFF",
+            "header_font_size": "12", "rows_font_size": "12", "truncate_column_names": False}
+    SPEND_BAR = {g("total_spend"): {"is_active": True, "palette": {"palette_id": "dept-orange", "collection_id": "custom",
+                                                                    "custom_colors": ["#FFE2D6", ORANGE]}}}
+    E = []
+    E.append(header("Where creatives deliver", "Geo · country and US state",
+                    "Which countries and states take the spend, and where does each creative work best?",
+                    "Source: CrossClient_Geo_Mockup_Looker_dtable · not in this tab: LinkedIn and Reddit (no geo reporting), "
+                    "Microsoft PMax (~14% of Microsoft spend) and ~1% of Google spend · The Trade Desk is indicative · "
+                    "so totals are a little below the Overview tab"))
+    r = 5
+    K = [("g_spend", "Spend with geo", "total_spend", "USD spend in the geo table for the filters. Lower than Overview: see the coverage notes in the header."),
+         ("g_countries", "Countries with spend", "countries", "Distinct countries (Unknown left out)."),
+         ("g_states", "US states with spend", "us_states", "Only publishers that report US states (Google, Meta, DV360, Microsoft, TTD)."),
+         ("g_unknown", "Spend with unknown country", "share_spend_unknown_country", "Share of geo spend the publisher could not place in a country.")]
+    for i, (n, t, m, note) in enumerate(K):
+        E.append(kpi(n, t, [g(m)], L, r, 6 * i, note, explore="creative_geo", comparison=False))
+    r += 3
+    E.append(section("sec_maps", 1, "Spend by country and US state", "Darker = more spend · hover for CTR and CPA", r)); r += 2
+    mapbase = {"model": MODEL, "explore": "creative_geo", "type": "looker_geo_choropleth", "listen": L,
+               "map_plot_mode": "points", "heatmap_gridlines": False, "quantize_colors": False,
+               "colors": ["#FFE2D6", "#FFB899", ORANGE, "#B8360A"], "outer_border_color": "#FFFFFF", "inner_border_color": "#FFFFFF"}
+    E.append({"name": "map_country", "title": "Spend by country", **mapbase, "map": "world",
+              "fields": [g("country"), g("total_spend"), g("ctr"), g("cpa")], "sorts": [g("total_spend") + " desc"], "limit": 500,
+              "filters": {g("country"): "-Unknown"}, "row": r, "col": 0, "width": 12, "height": 9})
+    E.append({"name": "map_state", "title": "Spend by US state", **mapbase, "map": "usa",
+              "fields": [g("state"), g("total_spend"), g("ctr"), g("cpa")], "sorts": [g("total_spend") + " desc"], "limit": 60,
+              "filters": {g("state"): "-NULL"}, "row": r, "col": 12, "width": 12, "height": 9})
+    r += 9
+    E.append(section("sec_geo_table", 2, "Geo league table",
+                     "One row per country (US split by state where reported) · sorted by spend", r)); r += 2
+    E.append({"name": "geo_table", "title": "Geo league table", "model": MODEL, "explore": "creative_geo", "type": "looker_grid",
+              "fields": [g("geo"), g("total_spend"), g("total_impressions"), g("ctr"), g("cpm"), g("conversions"), g("cpa"),
+                         g("active_creatives")],
+              "sorts": [g("total_spend") + " desc"], "limit": 100, "listen": L, **GRID,
+              "series_cell_visualizations": SPEND_BAR, "show_row_numbers": True,
+              "row": r, "col": 0, "width": 14, "height": 10})
+    E.append({"name": "geo_publisher", "title": "Spend by country × publisher", "model": MODEL, "explore": "creative_geo",
+              "type": "looker_bar", "fields": [g("country"), g("publisher"), g("total_spend")], "pivots": [g("publisher")],
+              "sorts": [g("total_spend") + " desc 0", g("publisher")], "limit": 12, "listen": L,
+              "filters": {g("country"): "-Unknown"}, "stacking": "normal", "show_value_labels": False,
+              "series_colors": series(PUBLISHERS, g("total_spend")), "show_view_names": False, "legend_position": "center",
+              "x_axis_gridlines": False, "y_axis_gridlines": True,
+              "row": r, "col": 14, "width": 10, "height": 10})
+    r += 10
+    E.append(section("sec_geo_creatives", 3, "Best creatives per geo",
+                     "Each creative's spend, CTR and CPA in each country / state · use it to localise briefs", r)); r += 2
+    E.append({"name": "geo_creatives", "title": "Creatives by geo", "model": MODEL, "explore": "creative_geo", "type": "looker_grid",
+              "fields": [g("geo"), "creative_attributes.ad_name", g("publisher"), "creative_attributes.creative_format",
+                         g("total_spend"), g("total_impressions"), g("ctr"), g("conversions"), g("cpa")],
+              "filters": {g("total_impressions"): ">=1000"},
+              "sorts": [g("total_spend") + " desc"], "limit": 200, "listen": L, **GRID,
+              "series_labels": {"creative_attributes.ad_name": "Creative", "creative_attributes.creative_format": "Format"},
+              "series_cell_visualizations": SPEND_BAR,
+              "note_display": "hover", "note_state": "collapsed",
+              "note_text": "Rows with at least 1,000 impressions. Creative name and format come from the main creative table (same Ad Key).",
+              "row": r, "col": 0, "width": 24, "height": 12})
+    F = [
+        dim_filter("Country", "Country", "creative_geo", g("country")),
+        dim_filter("Location Type", "Location type (Google)", "creative_geo", g("location_type"), ui="dropdown_menu", allow_multiple=False),
+    ]
+    return F, E
+
+
+# ======================================================================== 5. App
 
 def app():
     E = [{"name": "creative_pulse_app", "title": "DEPT Creative Pulse", "title_hidden": True, "type": "extension",
@@ -433,14 +504,14 @@ def app():
 
 
 def dashboard():
-    """One dashboard, three tabs (Looker 26.4+, newspaper layout).
+    """One dashboard, four tabs (Looker 26.4+, newspaper layout).
 
     Rows are kept globally increasing across tabs, so the layout is valid whether
     Looker positions tiles per tab or across the whole dashboard (tiles float up).
     Filters that reach no tile on a tab are hidden there by Looker, so the Creative
     picker only shows on Creative detail and the Benchmark window only on Benchmarks.
     """
-    tabs = [("Overview", "ov", overview), ("Creative detail", "cd", detail), ("Benchmarks", "bm", benchmarks)]
+    tabs = [("Overview", "ov", overview), ("Creative detail", "cd", detail), ("Benchmarks", "bm", benchmarks), ("Geo", "geo", geo)]
     filters, elements, offset = [], [], 0
     for tab, prefix, build in tabs:
         F, E = build()
@@ -456,7 +527,7 @@ def dashboard():
             if f["name"] not in [x["name"] for x in filters]:
                 filters.append(f)
     write("creative_dashboard", "Cross-Client Creative Performance",
-          "Which creatives earn their spend, on which publishers, in which formats. Tabs: Overview, Creative detail, Benchmarks.",
+          "Which creatives earn their spend, on which publishers, in which formats. Tabs: Overview, Creative detail, Benchmarks, Geo.",
           filters, elements, tabs=[t[0] for t in tabs])
 
 
