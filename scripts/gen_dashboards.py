@@ -1,10 +1,11 @@
 """Generate the LookML dashboards in dashboards/.
 
-    creative_dashboard     one dashboard, four tabs:
+    creative_dashboard     one dashboard, five tabs:
                              Overview         KPIs, trends, format mix, leaderboard, data health
                              Creative detail  one creative: preview, peer indices, fatigue curve, conversions by type
                              Benchmarks       format x publisher heatmap, budget quadrants, format league table
                              Geo              spend maps (country, US state), geo league table, creatives by geo
+                             Fatigue          CFI: geo x platform matrix, top 10 refresh priorities, components
     creative_pulse         the DEPT Creative Pulse app in one full-width extension tile
     reporting_suite_creative  the Reporting Suite · Creative Data App in one full-width extension tile
 
@@ -35,6 +36,7 @@ b = lambda n: f"{B}.{n}"
 s = lambda n: f"{S}.{n}"
 fb = lambda n: f"{FB}.{n}"
 g = lambda n: f"geo.{n}"
+c = lambda n: f"cfi.{n}"
 
 
 # ---------------------------------------------------------------- helpers
@@ -490,7 +492,112 @@ def geo():
     return F, E
 
 
-# ======================================================================== 5. App
+# ======================================================================== 5. Fatigue (CFI)
+
+def fatigue():
+    L = {"CFI Geo Level": c("geo_level"), "CFI As-of Date": c("as_of_filter"), "Client": c("client"), "Publisher": c("publisher"),
+         "Fatigue Level": c("fatigue_level"), "Recommended Action": c("recommended_action"), "Min Spend L7D": c("spend_l7_value"),
+         "Geo": c("geo_value")}
+    GRID = {"show_view_names": False, "table_theme": "white", "header_background_color": INK, "header_font_color": "#FFFFFF",
+            "header_font_size": "12", "rows_font_size": "12", "truncate_column_names": False}
+    E = []
+    E.append(header("Creative fatigue", "Creative Fatigue Index (CFI) · last 7 days vs days 8-35",
+                    "Which creatives are wearing out, where, and what to do about it?",
+                    "CFI = 35% frequency (proxy until reach lands) + 30% CTR decline + 20% CPM increase + 15% CPA increase · "
+                    "0-100, only the worse direction counts · Low &lt; 40 · Medium 40-70 · High ≥ 70 · "
+                    "<b style=\"color:#fff\">*</b> partial (a component missing) · — no data"))
+    r = 5
+    K = [("f_cfi", "CFI (spend-weighted)", "cfi_weighted", INK, "Average CFI of scored creatives, weighted by Spend L7D."),
+         ("f_high", "High fatigue creatives", "high_creatives", BAD, "CFI ≥ 70: refresh required next sprint."),
+         ("f_high_spend", "Share of L7D spend on High", "share_spend_high", BAD, "Share of scored L7D spend sitting on High-fatigue creatives."),
+         ("f_insuff", "Insufficient data", "insufficient_creatives", MUTED, "Below the volume floor (L7D spend $100 / 5,000 impressions / 4 active days; baseline $400 / 20,000 / 14 days).")]
+    for i, (n, t, m, col, note) in enumerate(K):
+        e = kpi(n, t, [c(m)], L, r, 6 * i, note, explore="creative_fatigue", comparison=False, color=col)
+        if m == "cfi_weighted":
+            e["fields"] = [c("cfi_weighted"), c("any_partial")]
+            e["hidden_fields"] = [c("any_partial")]
+        E.append(e)
+    r += 3
+    E.append(section("sec_matrix", 1, "Geo × platform fatigue matrix",
+                     "Cell = spend-weighted CFI · red ≥ 70 · amber 40-70 · green &lt; 40 · * partial · blank = no scored creative", r)); r += 2
+    E.append({"name": "matrix", "title": "Geo × platform fatigue matrix", "model": MODEL, "explore": "creative_fatigue", "type": "looker_grid",
+              "fields": [c("geo_value"), c("publisher"), c("cfi_weighted"), c("any_partial"), c("spend_l7")],
+              "pivots": [c("publisher")], "hidden_fields": [c("any_partial")],
+              "sorts": [c("spend_l7") + " desc 0", c("publisher")], "limit": 50, "column_limit": 10, "listen": L, **GRID,
+              "show_totals": True, "show_row_totals": True,
+              "series_labels": {c("geo_value"): "Geo", c("cfi_weighted"): "CFI", c("spend_l7"): "Spend L7D"},
+              "note_display": "hover", "note_state": "collapsed",
+              "note_text": "Rows sorted by L7D spend. Row total column = the geo across all platforms. Spend L7D sits next to each CFI so a red cell with tiny spend reads as low priority.",
+              "row": r, "col": 0, "width": 24, "height": 9})
+    r += 9
+    E.append(section("sec_top", 2, "Top 10 refresh priorities",
+                     "Sorted by fatigue level, then CFI, then L7D spend · Main driver = the component adding the most points", r)); r += 2
+    E.append({"name": "top10", "title": "Top 10 refresh priorities", "model": MODEL, "explore": "creative_fatigue", "type": "looker_grid",
+              "fields": [c("publisher"), c("geo_value"), c("campaign"), c("ad_name"), c("fatigue_level"), c("recommended_action"),
+                         c("cfi_score"), c("cfi_partial"), c("spend_l7"), c("main_driver"), c("level_rank")],
+              "hidden_fields": [c("cfi_partial"), c("level_rank")],
+              "filters": {c("has_score"): "Yes"},
+              "sorts": [c("level_rank") + " desc", c("cfi_score") + " desc", c("spend_l7") + " desc"], "limit": 10, "listen": L, **GRID,
+              "show_row_numbers": True,
+              "series_labels": {c("publisher"): "Platform", c("geo_value"): "Geo", c("ad_name"): "Creative / Ad", c("cfi_score"): "CFI",
+                                c("spend_l7"): "Spend L7D"},
+              "row": r, "col": 0, "width": 24, "height": 8})
+    r += 8
+    E.append(section("sec_why", 3, "Why they are fatigued",
+                     "Component scores 0-100 for the 25 most fatigued creatives · raw changes next to them", r)); r += 2
+    E.append({"name": "components", "title": "CFI components", "model": MODEL, "explore": "creative_fatigue", "type": "looker_grid",
+              "fields": [c("ad_name"), c("publisher"), c("geo_value"), c("cfi_score"), c("cfi_partial"), c("s_freq"), c("s_ctr"), c("s_cpm"), c("s_cpa"),
+                         c("freq_pct"), c("ctr_l7"), c("ctr_b"), c("cpm_pct"), c("cpa_pct"), c("freq_source"), c("spend_l7")],
+              "hidden_fields": [c("cfi_partial")],
+              "filters": {c("has_score"): "Yes"}, "sorts": [c("cfi_score") + " desc"], "limit": 25, "listen": L, **GRID,
+              "series_labels": {c("ad_name"): "Creative / Ad", c("cfi_score"): "CFI", c("s_freq"): "Freq.", c("s_ctr"): "CTR ↓",
+                                c("s_cpm"): "CPM ↑", c("s_cpa"): "CPA ↑", c("freq_pct"): "Impr/day growth"},
+              "enable_conditional_formatting": True, "conditional_formatting_include_totals": False, "conditional_formatting_include_nulls": False,
+              "conditional_formatting": [{"type": "along a scale...", "value": None, "background_color": None, "font_color": None,
+                                          "color_application": {"collection_id": "custom", "custom": {"id": "dept-fatigue", "label": "Fatigue",
+                                              "type": "continuous", "stops": [{"color": "#FFFFFF", "offset": 0}, {"color": "#FCEFD6", "offset": 50},
+                                                                               {"color": "#F4B4A6", "offset": 100}]},
+                                                                "options": {"steps": 5, "constraints": {"min": {"type": "number", "value": 0},
+                                                                                                         "max": {"type": "number", "value": 100}}}},
+                                          "bold": False, "italic": False, "strikethrough": False,
+                                          "fields": [c("s_freq"), c("s_ctr"), c("s_cpm"), c("s_cpa")]}],
+              "note_display": "hover", "note_state": "collapsed",
+              "note_text": "Frequency is a proxy until reach is delivered: growth in the creative's daily impressions while its campaign's delivery is flat (full weight) or growing (half). Search publishers have no frequency component.",
+              "row": r, "col": 0, "width": 24, "height": 10})
+    r += 10
+    E.append({"name": "levels", "title": "Creatives and L7D spend by fatigue level", "model": MODEL, "explore": "creative_fatigue",
+              "type": "looker_bar", "fields": [c("fatigue_level"), c("spend_l7"), c("level_rank")], "hidden_fields": [c("level_rank")],
+              "sorts": [c("level_rank") + " desc"], "listen": L, "show_value_labels": True, "label_density": 25,
+              "series_colors": {c("spend_l7"): ORANGE}, "show_view_names": False, "x_axis_gridlines": False, "y_axis_gridlines": False,
+              "row": r, "col": 0, "width": 12, "height": 6})
+    E.append(text("cfi_method", (
+        '<div style="font-family:Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.6;color:#3A3A3D;padding:6px 8px">'
+        '<b>How the CFI is built</b><br>'
+        'Each creative × platform × geo is compared with itself: last 7 days vs days 8-35. Only the worse direction counts. '
+        'A 50% worse frequency, CTR or CPM (100% for CPA) scores 100.<br>'
+        'Missing component (too few clicks or conversions): its weight is spread over the others and the score gets a *.<br>'
+        'Below the volume floor: Insufficient data, never 0.<br>'
+        f'<b style="color:{BAD}">High ≥ 70</b> refresh required next sprint · <b style="color:#9A6512">Medium 40-70</b> add to next creative brief · '
+        f'<b style="color:{GOOD}">Low &lt; 40</b> no refresh needed.<br>'
+        'Geo level: Country / US state use the geo table (no LinkedIn, Reddit); All geos uses the main table.</div>'), r, 12, 12, 6))
+    F = [
+        {"name": "CFI Geo Level", "title": "CFI geo level", "type": "field_filter", "default_value": "country", "allow_multiple_values": False,
+         "required": False, "ui_config": {"type": "button_toggles", "display": "inline"},
+         "model": MODEL, "explore": "creative_fatigue", "field": c("geo_level")},
+        {"name": "CFI As-of Date", "title": "CFI as-of date (empty = latest)", "type": "field_filter", "default_value": "", "allow_multiple_values": False,
+         "required": False, "ui_config": {"type": "day_picker", "display": "popover"},
+         "model": MODEL, "explore": "creative_fatigue", "field": c("as_of_filter")},
+        dim_filter("Geo", "Geo", "creative_fatigue", c("geo_value")),
+        dim_filter("Fatigue Level", "Fatigue level", "creative_fatigue", c("fatigue_level"), ui="checkboxes"),
+        dim_filter("Recommended Action", "Recommended action", "creative_fatigue", c("recommended_action")),
+        {"name": "Min Spend L7D", "title": "Min spend L7D", "type": "field_filter", "default_value": "", "allow_multiple_values": True,
+         "required": False, "ui_config": {"type": "range_slider", "display": "popover", "options": {"min": 0, "max": 10000}},
+         "model": MODEL, "explore": "creative_fatigue", "field": c("spend_l7_value")},
+    ]
+    return F, E
+
+
+# ======================================================================== 6. App
 
 def app():
     E = [{"name": "creative_pulse_app", "title": "DEPT Creative Pulse", "title_hidden": True, "type": "extension",
@@ -504,14 +611,14 @@ def app():
 
 
 def dashboard():
-    """One dashboard, four tabs (Looker 26.4+, newspaper layout).
+    """One dashboard, five tabs (Looker 26.4+, newspaper layout).
 
     Rows are kept globally increasing across tabs, so the layout is valid whether
     Looker positions tiles per tab or across the whole dashboard (tiles float up).
     Filters that reach no tile on a tab are hidden there by Looker, so the Creative
     picker only shows on Creative detail and the Benchmark window only on Benchmarks.
     """
-    tabs = [("Overview", "ov", overview), ("Creative detail", "cd", detail), ("Benchmarks", "bm", benchmarks), ("Geo", "geo", geo)]
+    tabs = [("Overview", "ov", overview), ("Creative detail", "cd", detail), ("Benchmarks", "bm", benchmarks), ("Geo", "geo", geo), ("Fatigue", "cfi", fatigue)]
     filters, elements, offset = [], [], 0
     for tab, prefix, build in tabs:
         F, E = build()
@@ -527,7 +634,7 @@ def dashboard():
             if f["name"] not in [x["name"] for x in filters]:
                 filters.append(f)
     write("creative_dashboard", "Cross-Client Creative Performance",
-          "Which creatives earn their spend, on which publishers, in which formats. Tabs: Overview, Creative detail, Benchmarks, Geo.",
+          "Which creatives earn their spend, on which publishers, in which formats. Tabs: Overview, Creative detail, Benchmarks, Geo, Fatigue.",
           filters, elements, tabs=[t[0] for t in tabs])
 
 

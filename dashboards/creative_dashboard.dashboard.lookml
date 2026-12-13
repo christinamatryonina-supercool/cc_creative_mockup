@@ -1,7 +1,7 @@
 ---
 - dashboard: creative_dashboard
   title: "Cross-Client Creative Performance"
-  description: "Which creatives earn their spend, on which publishers, in which formats. Tabs: Overview, Creative detail, Benchmarks, Geo."
+  description: "Which creatives earn their spend, on which publishers, in which formats. Tabs: Overview, Creative detail, Benchmarks, Geo, Fatigue."
   layout: newspaper
   preferred_viewer: dashboards-next
   crossfilter_enabled: false
@@ -16,6 +16,8 @@
     label: "Benchmarks"
   - name: "Geo"
     label: "Geo"
+  - name: "Fatigue"
+    label: "Fatigue"
   elements:
   - tab_name: "Overview"
     name: "ov_header"
@@ -1287,6 +1289,238 @@
     col: 0
     width: 24
     height: 12
+  - tab_name: "Fatigue"
+    name: "cfi_header"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;background:#111111;color:#fff;border-radius:14px;padding:14px 22px;border-left:6px solid #FF5A1F\"><div style=\"font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#FF5A1F;font-weight:800\">Creative Fatigue Index (CFI) · last 7 days vs days 8-35</div><div style=\"font-size:26px;font-weight:800;margin-top:4px\">Creative fatigue</div><div style=\"font-size:14px;color:#D8D5D0;margin-top:4px\">Which creatives are wearing out, where, and what to do about it?</div><div style=\"font-size:12px;color:#9A948D;margin-top:8px\">CFI = 35% frequency (proxy until reach lands) + 30% CTR decline + 20% CPM increase + 15% CPA increase · 0-100, only the worse direction counts · Low &lt; 40 · Medium 40-70 · High ≥ 70 · <b style=\"color:#fff\">*</b> partial (a component missing) · — no data</div></div>"
+    row: 176
+    col: 0
+    width: 24
+    height: 5
+  - tab_name: "Fatigue"
+    name: "cfi_f_cfi"
+    title: "CFI (spend-weighted)"
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    type: "single_value"
+    fields: ["cfi.cfi_weighted", "cfi.any_partial"]
+    listen: {"CFI Geo Level": "cfi.geo_level", "CFI As-of Date": "cfi.as_of_filter", "Client": "cfi.client", "Publisher": "cfi.publisher", "Fatigue Level": "cfi.fatigue_level", "Recommended Action": "cfi.recommended_action", "Min Spend L7D": "cfi.spend_l7_value", "Geo": "cfi.geo_value"}
+    row: 181
+    col: 0
+    width: 6
+    height: 3
+    custom_color_enabled: true
+    custom_color: "#111111"
+    show_single_value_title: true
+    single_value_title: "CFI (spend-weighted)"
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Average CFI of scored creatives, weighted by Spend L7D."
+    show_comparison: false
+    hidden_fields: ["cfi.any_partial"]
+  - tab_name: "Fatigue"
+    name: "cfi_f_high"
+    title: "High fatigue creatives"
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    type: "single_value"
+    fields: ["cfi.high_creatives"]
+    listen: {"CFI Geo Level": "cfi.geo_level", "CFI As-of Date": "cfi.as_of_filter", "Client": "cfi.client", "Publisher": "cfi.publisher", "Fatigue Level": "cfi.fatigue_level", "Recommended Action": "cfi.recommended_action", "Min Spend L7D": "cfi.spend_l7_value", "Geo": "cfi.geo_value"}
+    row: 181
+    col: 6
+    width: 6
+    height: 3
+    custom_color_enabled: true
+    custom_color: "#D2452A"
+    show_single_value_title: true
+    single_value_title: "High fatigue creatives"
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "CFI ≥ 70: refresh required next sprint."
+    show_comparison: false
+  - tab_name: "Fatigue"
+    name: "cfi_f_high_spend"
+    title: "Share of L7D spend on High"
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    type: "single_value"
+    fields: ["cfi.share_spend_high"]
+    listen: {"CFI Geo Level": "cfi.geo_level", "CFI As-of Date": "cfi.as_of_filter", "Client": "cfi.client", "Publisher": "cfi.publisher", "Fatigue Level": "cfi.fatigue_level", "Recommended Action": "cfi.recommended_action", "Min Spend L7D": "cfi.spend_l7_value", "Geo": "cfi.geo_value"}
+    row: 181
+    col: 12
+    width: 6
+    height: 3
+    custom_color_enabled: true
+    custom_color: "#D2452A"
+    show_single_value_title: true
+    single_value_title: "Share of L7D spend on High"
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Share of scored L7D spend sitting on High-fatigue creatives."
+    show_comparison: false
+  - tab_name: "Fatigue"
+    name: "cfi_f_insuff"
+    title: "Insufficient data"
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    type: "single_value"
+    fields: ["cfi.insufficient_creatives"]
+    listen: {"CFI Geo Level": "cfi.geo_level", "CFI As-of Date": "cfi.as_of_filter", "Client": "cfi.client", "Publisher": "cfi.publisher", "Fatigue Level": "cfi.fatigue_level", "Recommended Action": "cfi.recommended_action", "Min Spend L7D": "cfi.spend_l7_value", "Geo": "cfi.geo_value"}
+    row: 181
+    col: 18
+    width: 6
+    height: 3
+    custom_color_enabled: true
+    custom_color: "#77726C"
+    show_single_value_title: true
+    single_value_title: "Insufficient data"
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Below the volume floor (L7D spend $100 / 5,000 impressions / 4 active days; baseline $400 / 20,000 / 14 days)."
+    show_comparison: false
+  - tab_name: "Fatigue"
+    name: "cfi_sec_matrix"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">1</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Geo × platform fatigue matrix</span><span style=\"font-size:12.5px;color:#77726C\">Cell = spend-weighted CFI · red ≥ 70 · amber 40-70 · green &lt; 40 · * partial · blank = no scored creative</span></div>"
+    row: 184
+    col: 0
+    width: 24
+    height: 2
+  - tab_name: "Fatigue"
+    name: "cfi_matrix"
+    title: "Geo × platform fatigue matrix"
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    type: "looker_grid"
+    fields: ["cfi.geo_value", "cfi.publisher", "cfi.cfi_weighted", "cfi.any_partial", "cfi.spend_l7"]
+    pivots: ["cfi.publisher"]
+    hidden_fields: ["cfi.any_partial"]
+    sorts: ["cfi.spend_l7 desc 0", "cfi.publisher"]
+    limit: 50
+    column_limit: 10
+    listen: {"CFI Geo Level": "cfi.geo_level", "CFI As-of Date": "cfi.as_of_filter", "Client": "cfi.client", "Publisher": "cfi.publisher", "Fatigue Level": "cfi.fatigue_level", "Recommended Action": "cfi.recommended_action", "Min Spend L7D": "cfi.spend_l7_value", "Geo": "cfi.geo_value"}
+    show_view_names: false
+    table_theme: "white"
+    header_background_color: "#111111"
+    header_font_color: "#FFFFFF"
+    header_font_size: "12"
+    rows_font_size: "12"
+    truncate_column_names: false
+    show_totals: true
+    show_row_totals: true
+    series_labels: {"cfi.geo_value": "Geo", "cfi.cfi_weighted": "CFI", "cfi.spend_l7": "Spend L7D"}
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Rows sorted by L7D spend. Row total column = the geo across all platforms. Spend L7D sits next to each CFI so a red cell with tiny spend reads as low priority."
+    row: 186
+    col: 0
+    width: 24
+    height: 9
+  - tab_name: "Fatigue"
+    name: "cfi_sec_top"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">2</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Top 10 refresh priorities</span><span style=\"font-size:12.5px;color:#77726C\">Sorted by fatigue level, then CFI, then L7D spend · Main driver = the component adding the most points</span></div>"
+    row: 195
+    col: 0
+    width: 24
+    height: 2
+  - tab_name: "Fatigue"
+    name: "cfi_top10"
+    title: "Top 10 refresh priorities"
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    type: "looker_grid"
+    fields: ["cfi.publisher", "cfi.geo_value", "cfi.campaign", "cfi.ad_name", "cfi.fatigue_level", "cfi.recommended_action", "cfi.cfi_score", "cfi.cfi_partial", "cfi.spend_l7", "cfi.main_driver", "cfi.level_rank"]
+    hidden_fields: ["cfi.cfi_partial", "cfi.level_rank"]
+    filters: {"cfi.has_score": "Yes"}
+    sorts: ["cfi.level_rank desc", "cfi.cfi_score desc", "cfi.spend_l7 desc"]
+    limit: 10
+    listen: {"CFI Geo Level": "cfi.geo_level", "CFI As-of Date": "cfi.as_of_filter", "Client": "cfi.client", "Publisher": "cfi.publisher", "Fatigue Level": "cfi.fatigue_level", "Recommended Action": "cfi.recommended_action", "Min Spend L7D": "cfi.spend_l7_value", "Geo": "cfi.geo_value"}
+    show_view_names: false
+    table_theme: "white"
+    header_background_color: "#111111"
+    header_font_color: "#FFFFFF"
+    header_font_size: "12"
+    rows_font_size: "12"
+    truncate_column_names: false
+    show_row_numbers: true
+    series_labels: {"cfi.publisher": "Platform", "cfi.geo_value": "Geo", "cfi.ad_name": "Creative / Ad", "cfi.cfi_score": "CFI", "cfi.spend_l7": "Spend L7D"}
+    row: 197
+    col: 0
+    width: 24
+    height: 8
+  - tab_name: "Fatigue"
+    name: "cfi_sec_why"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"display:flex;align-items:baseline;gap:12px;padding:8px 4px 6px;border-bottom:2px solid #111111\"><span style=\"background:#FF5A1F;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px\">3</span><span style=\"font-size:19px;font-weight:800;color:#111111\">Why they are fatigued</span><span style=\"font-size:12.5px;color:#77726C\">Component scores 0-100 for the 25 most fatigued creatives · raw changes next to them</span></div>"
+    row: 205
+    col: 0
+    width: 24
+    height: 2
+  - tab_name: "Fatigue"
+    name: "cfi_components"
+    title: "CFI components"
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    type: "looker_grid"
+    fields: ["cfi.ad_name", "cfi.publisher", "cfi.geo_value", "cfi.cfi_score", "cfi.cfi_partial", "cfi.s_freq", "cfi.s_ctr", "cfi.s_cpm", "cfi.s_cpa", "cfi.freq_pct", "cfi.ctr_l7", "cfi.ctr_b", "cfi.cpm_pct", "cfi.cpa_pct", "cfi.freq_source", "cfi.spend_l7"]
+    hidden_fields: ["cfi.cfi_partial"]
+    filters: {"cfi.has_score": "Yes"}
+    sorts: ["cfi.cfi_score desc"]
+    limit: 25
+    listen: {"CFI Geo Level": "cfi.geo_level", "CFI As-of Date": "cfi.as_of_filter", "Client": "cfi.client", "Publisher": "cfi.publisher", "Fatigue Level": "cfi.fatigue_level", "Recommended Action": "cfi.recommended_action", "Min Spend L7D": "cfi.spend_l7_value", "Geo": "cfi.geo_value"}
+    show_view_names: false
+    table_theme: "white"
+    header_background_color: "#111111"
+    header_font_color: "#FFFFFF"
+    header_font_size: "12"
+    rows_font_size: "12"
+    truncate_column_names: false
+    series_labels: {"cfi.ad_name": "Creative / Ad", "cfi.cfi_score": "CFI", "cfi.s_freq": "Freq.", "cfi.s_ctr": "CTR ↓", "cfi.s_cpm": "CPM ↑", "cfi.s_cpa": "CPA ↑", "cfi.freq_pct": "Impr/day growth"}
+    enable_conditional_formatting: true
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    conditional_formatting: [{"type": "along a scale...", "value": null, "background_color": null, "font_color": null, "color_application": {"collection_id": "custom", "custom": {"id": "dept-fatigue", "label": "Fatigue", "type": "continuous", "stops": [{"color": "#FFFFFF", "offset": 0}, {"color": "#FCEFD6", "offset": 50}, {"color": "#F4B4A6", "offset": 100}]}, "options": {"steps": 5, "constraints": {"min": {"type": "number", "value": 0}, "max": {"type": "number", "value": 100}}}}, "bold": false, "italic": false, "strikethrough": false, "fields": ["cfi.s_freq", "cfi.s_ctr", "cfi.s_cpm", "cfi.s_cpa"]}]
+    note_display: "hover"
+    note_state: "collapsed"
+    note_text: "Frequency is a proxy until reach is delivered: growth in the creative's daily impressions while its campaign's delivery is flat (full weight) or growing (half). Search publishers have no frequency component."
+    row: 207
+    col: 0
+    width: 24
+    height: 10
+  - tab_name: "Fatigue"
+    name: "cfi_levels"
+    title: "Creatives and L7D spend by fatigue level"
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    type: "looker_bar"
+    fields: ["cfi.fatigue_level", "cfi.spend_l7", "cfi.level_rank"]
+    hidden_fields: ["cfi.level_rank"]
+    sorts: ["cfi.level_rank desc"]
+    listen: {"CFI Geo Level": "cfi.geo_level", "CFI As-of Date": "cfi.as_of_filter", "Client": "cfi.client", "Publisher": "cfi.publisher", "Fatigue Level": "cfi.fatigue_level", "Recommended Action": "cfi.recommended_action", "Min Spend L7D": "cfi.spend_l7_value", "Geo": "cfi.geo_value"}
+    show_value_labels: true
+    label_density: 25
+    series_colors: {"cfi.spend_l7": "#FF5A1F"}
+    show_view_names: false
+    x_axis_gridlines: false
+    y_axis_gridlines: false
+    row: 217
+    col: 0
+    width: 12
+    height: 6
+  - tab_name: "Fatigue"
+    name: "cfi_cfi_method"
+    type: "text"
+    title_text: ""
+    body_text: "<div style=\"font-family:Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.6;color:#3A3A3D;padding:6px 8px\"><b>How the CFI is built</b><br>Each creative × platform × geo is compared with itself: last 7 days vs days 8-35. Only the worse direction counts. A 50% worse frequency, CTR or CPM (100% for CPA) scores 100.<br>Missing component (too few clicks or conversions): its weight is spread over the others and the score gets a *.<br>Below the volume floor: Insufficient data, never 0.<br><b style=\"color:#D2452A\">High ≥ 70</b> refresh required next sprint · <b style=\"color:#9A6512\">Medium 40-70</b> add to next creative brief · <b style=\"color:#1C8C5E\">Low &lt; 40</b> no refresh needed.<br>Geo level: Country / US state use the geo table (no LinkedIn, Reddit); All geos uses the main table.</div>"
+    row: 217
+    col: 12
+    width: 12
+    height: 6
   filters:
   - name: "Date"
     title: "Date"
@@ -1398,3 +1632,63 @@
     model: "cc_creative_mockup"
     explore: "creative_geo"
     field: "geo.location_type"
+  - name: "CFI Geo Level"
+    title: "CFI geo level"
+    type: "field_filter"
+    default_value: "country"
+    allow_multiple_values: false
+    required: false
+    ui_config: {"type": "button_toggles", "display": "inline"}
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    field: "cfi.geo_level"
+  - name: "CFI As-of Date"
+    title: "CFI as-of date (empty = latest)"
+    type: "field_filter"
+    default_value: ""
+    allow_multiple_values: false
+    required: false
+    ui_config: {"type": "day_picker", "display": "popover"}
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    field: "cfi.as_of_filter"
+  - name: "Geo"
+    title: "Geo"
+    type: "field_filter"
+    default_value: ""
+    allow_multiple_values: true
+    required: false
+    ui_config: {"type": "tag_list", "display": "popover"}
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    field: "cfi.geo_value"
+  - name: "Fatigue Level"
+    title: "Fatigue level"
+    type: "field_filter"
+    default_value: ""
+    allow_multiple_values: true
+    required: false
+    ui_config: {"type": "checkboxes", "display": "popover"}
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    field: "cfi.fatigue_level"
+  - name: "Recommended Action"
+    title: "Recommended action"
+    type: "field_filter"
+    default_value: ""
+    allow_multiple_values: true
+    required: false
+    ui_config: {"type": "tag_list", "display": "popover"}
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    field: "cfi.recommended_action"
+  - name: "Min Spend L7D"
+    title: "Min spend L7D"
+    type: "field_filter"
+    default_value: ""
+    allow_multiple_values: true
+    required: false
+    ui_config: {"type": "range_slider", "display": "popover", "options": {"min": 0, "max": 10000}}
+    model: "cc_creative_mockup"
+    explore: "creative_fatigue"
+    field: "cfi.spend_l7_value"

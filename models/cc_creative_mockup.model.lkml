@@ -126,6 +126,23 @@ explore: creative_geo {
   }
 }
 
+# ---------------------------------------------------------------------------
+# 7. Creative Fatigue (CFI): its own data flow (views/cfi.view.lkml).
+#    One row per client x platform x geo x campaign x creative, as of a date.
+#    Config in manifest.lkml ("Creative Fatigue Index").
+# ---------------------------------------------------------------------------
+explore: creative_fatigue {
+  view_name: cfi
+  label: "Creative Fatigue (CFI)"
+  description: "Creative Fatigue Index per platform x geo x campaign x creative: last 7 days vs days 8-35. Low < 40, Medium 40-70, High >= 70. * = partial (a component missing), Insufficient data = below the volume floor. Pick the CFI Geo Level (Country, US state, All geos) and optionally an As-of Date."
+
+  join: creative_attributes {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${cfi.ad_key} = ${creative_attributes.ad_key} ;;
+  }
+}
+
 # Raw explore on the generated view, for debugging and reconciliation only.
 explore: cross_client_creative_mockup_looker_dtable {
   label: "Creative table (raw, debugging)"
