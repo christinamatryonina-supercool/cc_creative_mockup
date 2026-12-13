@@ -111,10 +111,10 @@ application: reporting_suite_creative {
 }
 
 # Question-led app in the DEPT Cross-Client Pulse look: each card asks a manager's
-# question and answers it from the data (apps/creative-questions).
-application: dept_creative_questions {
-  label: "DEPT · Creative Questions"
-  file: "extensions/dept_creative_questions.js"
+# question and answers it from the data (apps/creative-compass).
+application: dept_creative_compass {
+  label: "DEPT · Creative Compass"
+  file: "extensions/dept_creative_compass.js"
   mount_points: {
     dashboard_vis: no
     dashboard_tile: yes
@@ -145,6 +145,15 @@ application: dept_creative_questions {
 
 constant: geo_table {
   value: "\"DBO\".\"CrossClient_Geo_Mockup_Looker_dtable\""
+  export: none
+}
+
+# Country names. The geo table mixes full names ("United States") and ISO-2 codes
+# ("CA", "NZ", "XX" = unknown) depending on the platform. One standard English name
+# everywhere (geo explore, CFI). References the unqualified "Country" column, so only use
+# it where the geo table is the only table with that column.
+constant: country_name {
+  value: "CASE UPPER(TRIM(\"Country\")) WHEN 'US' THEN 'United States' WHEN 'CA' THEN 'Canada' WHEN 'MX' THEN 'Mexico' WHEN 'BR' THEN 'Brazil' WHEN 'AR' THEN 'Argentina' WHEN 'CL' THEN 'Chile' WHEN 'CO' THEN 'Colombia' WHEN 'PE' THEN 'Peru' WHEN 'GB' THEN 'United Kingdom' WHEN 'UK' THEN 'United Kingdom' WHEN 'IE' THEN 'Ireland' WHEN 'FR' THEN 'France' WHEN 'DE' THEN 'Germany' WHEN 'ES' THEN 'Spain' WHEN 'PT' THEN 'Portugal' WHEN 'IT' THEN 'Italy' WHEN 'NL' THEN 'Netherlands' WHEN 'BE' THEN 'Belgium' WHEN 'LU' THEN 'Luxembourg' WHEN 'CH' THEN 'Switzerland' WHEN 'AT' THEN 'Austria' WHEN 'DK' THEN 'Denmark' WHEN 'SE' THEN 'Sweden' WHEN 'NO' THEN 'Norway' WHEN 'FI' THEN 'Finland' WHEN 'IS' THEN 'Iceland' WHEN 'PL' THEN 'Poland' WHEN 'CZ' THEN 'Czechia' WHEN 'SK' THEN 'Slovakia' WHEN 'HU' THEN 'Hungary' WHEN 'RO' THEN 'Romania' WHEN 'BG' THEN 'Bulgaria' WHEN 'GR' THEN 'Greece' WHEN 'TR' THEN 'Turkey' WHEN 'UA' THEN 'Ukraine' WHEN 'RU' THEN 'Russia' WHEN 'IL' THEN 'Israel' WHEN 'AE' THEN 'United Arab Emirates' WHEN 'SA' THEN 'Saudi Arabia' WHEN 'QA' THEN 'Qatar' WHEN 'KW' THEN 'Kuwait' WHEN 'EG' THEN 'Egypt' WHEN 'MA' THEN 'Morocco' WHEN 'NG' THEN 'Nigeria' WHEN 'KE' THEN 'Kenya' WHEN 'ZA' THEN 'South Africa' WHEN 'GH' THEN 'Ghana' WHEN 'IN' THEN 'India' WHEN 'PK' THEN 'Pakistan' WHEN 'BD' THEN 'Bangladesh' WHEN 'LK' THEN 'Sri Lanka' WHEN 'CN' THEN 'China' WHEN 'HK' THEN 'Hong Kong' WHEN 'TW' THEN 'Taiwan' WHEN 'JP' THEN 'Japan' WHEN 'KR' THEN 'South Korea' WHEN 'SG' THEN 'Singapore' WHEN 'MY' THEN 'Malaysia' WHEN 'TH' THEN 'Thailand' WHEN 'VN' THEN 'Vietnam' WHEN 'PH' THEN 'Philippines' WHEN 'ID' THEN 'Indonesia' WHEN 'AU' THEN 'Australia' WHEN 'NZ' THEN 'New Zealand' WHEN 'YE' THEN 'Yemen' WHEN 'JO' THEN 'Jordan' WHEN 'LB' THEN 'Lebanon' WHEN 'EE' THEN 'Estonia' WHEN 'LV' THEN 'Latvia' WHEN 'LT' THEN 'Lithuania' WHEN 'HR' THEN 'Croatia' WHEN 'SI' THEN 'Slovenia' WHEN 'RS' THEN 'Serbia' WHEN 'CY' THEN 'Cyprus' WHEN 'MT' THEN 'Malta' WHEN 'KZ' THEN 'Kazakhstan' WHEN 'UY' THEN 'Uruguay' WHEN 'CR' THEN 'Costa Rica' WHEN 'PA' THEN 'Panama' WHEN 'DO' THEN 'Dominican Republic' WHEN 'PR' THEN 'Puerto Rico' WHEN 'GT' THEN 'Guatemala' WHEN 'EC' THEN 'Ecuador' WHEN 'VE' THEN 'Venezuela' WHEN 'NP' THEN 'Nepal' WHEN 'USA' THEN 'United States' WHEN 'XX' THEN 'Unknown' WHEN 'ZZ' THEN 'Unknown' WHEN '' THEN 'Unknown' WHEN 'UNKNOWN' THEN 'Unknown' ELSE COALESCE(NULLIF(TRIM(\"Country\"), ''), 'Unknown') END"
   export: none
 }
 

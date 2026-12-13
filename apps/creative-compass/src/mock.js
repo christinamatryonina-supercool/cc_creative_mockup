@@ -1,4 +1,4 @@
-// Mock data for the local preview of DEPT Creative Questions.
+// Mock data for the local preview of DEPT Creative Compass.
 // Reuses the Creative Pulse mock for creative_scorecard / format_benchmarks / data_freshness and the
 // one-row KPI queries, and adds creative_geo, creative_fatigue and the per-creative / per-format
 // creative_performance queries this app runs. Shapes match the real explores; numbers are fake.
@@ -31,6 +31,25 @@ function perf(fields, filters) {
         [`${B}cpa_cur`]: cpaP * (0.7 + rnd() * 0.6), [`${B}cpa_prev`]: cpaP };
     });
   }
+  if (has('date_week')) {
+    return Array.from({ length: 12 }, (_, i) => {
+      const spend = 2.6e5 * (0.85 + 0.03 * i + rnd() * 0.12);
+      return { [`${B}date_week`]: iso(TODAY - (11 - i) * 7 * 864e5 - 6 * 864e5), [`${B}total_spend`]: spend,
+        [`${B}ctr`]: 0.0105 - 0.00028 * i + rnd() * 0.0008, [`${B}cpa`]: 150 + 4 * i + rnd() * 18, [`${B}cpm`]: 18 + 0.5 * i + rnd() * 2 };
+    });
+  }
+  if (has('date_date') && has('ad_key')) {
+    const keys = String(filters[`${B}ad_key`] || '').split(/(?<!\^),/).map((k) => k.replace(/\^(.)/g, '$1')).filter(Boolean);
+    const out = [];
+    keys.forEach((k, j) => {
+      const base = 0.008 + rnd() * 0.012;
+      for (let d = 34; d >= 0; d--) {
+        const decay = d < 7 ? 1 - (7 - d) * (0.05 + 0.02 * j) : 1;
+        out.push({ [`${B}ad_key`]: k, [`${B}date_date`]: iso(TODAY - d * 864e5), [`${B}total_impressions`]: 20000 + rnd() * 5000, [`${B}ctr`]: base * decay * (0.9 + rnd() * 0.2) });
+      }
+    });
+    return out;
+  }
   if (has('creative_format_group') && has('total_spend_cur')) {
     return [['Text / Search', 1.9e6], ['Video', 7.2e5], ['Image / Static', 6.1e5], ['Carousel / Collection', 2.4e5], ['HTML5 / Rich media', 1.1e5], ['Other / Unknown', 5.2e5]]
       .map(([k, v]) => ({ [`${B}creative_format_group`]: k, [`${B}total_spend_cur`]: v, [`${B}ctr_cur`]: 0.004 + rnd() * 0.02, [`${B}cpa_cur`]: 80 + rnd() * 250 }));
@@ -51,6 +70,16 @@ function geo(fields, filters) {
   const geos = [...STATES.slice(0, 6), ...COUNTRIES.slice(1)];
   if (has('countries')) {
     return [{ [`${G}total_spend`]: 3.6e6, [`${G}countries`]: 41, [`${G}us_states`]: 51, [`${G}share_spend_unknown_country`]: 0.012, [`${G}ctr`]: 0.0091, [`${G}cpa`]: 188 }];
+  }
+  if (has('country') || has('state')) {
+    const ALLST = ['California', 'Texas', 'New York', 'Florida', 'Illinois', 'Washington', 'Georgia', 'Massachusetts', 'Colorado', 'Arizona', 'Pennsylvania', 'Ohio',
+      'North Carolina', 'New Jersey', 'Virginia', 'Michigan', 'Minnesota', 'Oregon', 'Utah', 'Tennessee', 'Missouri', 'Indiana', 'Maryland', 'Wisconsin', 'Nevada', 'Louisiana', 'Kentucky', 'Alabama', 'Oklahoma', 'Iowa', 'Kansas', 'Connecticut', 'South Carolina', 'Idaho', 'Nebraska', 'New Mexico', 'Hawaii', 'Alaska', 'District of Columbia'];
+    const keys = has('state') ? ALLST : ['United States', 'Canada', 'United Kingdom', 'Germany', 'Australia', 'France', 'Japan', 'Netherlands', 'India', 'Brazil', 'Mexico', 'Spain', 'New Zealand', 'Singapore', 'Ireland', 'Sweden', 'Unknown'];
+    return keys.map((k, i) => {
+      const spend = Math.round((has('state') ? 4e5 : 2.4e6) / (i + 1) ** 1.05 * (0.8 + rnd() * 0.4));
+      const conv = Math.round(spend / (90 + rnd() * 260));
+      return { [`${G}${has('state') ? 'state' : 'country'}`]: k, [`${G}total_spend`]: spend, [`${G}total_impressions`]: spend * 70, [`${G}ctr`]: 0.004 + rnd() * 0.018, [`${G}conversions`]: conv, [`${G}cpa`]: spend / Math.max(conv, 1) };
+    });
   }
   if (has('ad_name')) {
     const out = [];
@@ -84,11 +113,12 @@ function cfi(fields, filters) {
     return DRIVERS.map((d, i) => ({ [`${C}main_driver`]: d, [`${C}scored_creatives`]: 120 / (i + 1), [`${C}spend_l7`]: 180000 / (i + 1) }));
   }
   if (has('ad_name')) {
-    return Array.from({ length: 10 }, (_, i) => {
-      const score = 92 - i * 4 - rnd() * 3;
+    const n = has('fatigue_level') && !has('campaign') ? 160 : 10;
+    return Array.from({ length: n }, (_, i) => {
+      const score = n === 10 ? 92 - i * 4 - rnd() * 3 : Math.max(2, Math.min(98, 100 * rnd() ** 1.6));
       return { [`${C}publisher`]: pick(pubs), [`${C}geo_value`]: pick(geos), [`${C}campaign`]: `${pick(['NB', 'BR', 'PROS', 'RT'])}_${pick(['US', 'EMEA', 'ALL'])}_2026`,
-        [`${C}ad_name`]: pick(NAMES), [`${C}fatigue_level`]: score >= 70 ? 'High' : 'Medium', [`${C}recommended_action`]: score >= 70 ? 'Refresh required next sprint' : 'Add to next creative brief',
-        [`${C}cfi_score`]: score, [`${C}cfi_partial`]: rnd() < 0.3 ? 'Yes' : 'No', [`${C}spend_l7`]: Math.round(1000 + rnd() * 15000), [`${C}main_driver`]: pick(DRIVERS),
+        [`${C}ad_name`]: pick(NAMES), [`${C}ad_key`]: `Meta|act_1|${1000 + i}`, [`${C}fatigue_level`]: score >= 70 ? 'High' : score >= 40 ? 'Medium' : 'Low', [`${C}recommended_action`]: score >= 70 ? 'Refresh required next sprint' : 'Add to next creative brief',
+        [`${C}cfi_score`]: score, [`${C}cfi_partial`]: rnd() < 0.3 ? 'Yes' : 'No', [`${C}spend_l7`]: Math.round(n === 10 ? 1000 + rnd() * 15000 : 60 + 30000 * rnd() ** 3), [`${C}main_driver`]: pick(DRIVERS),
         [`${C}level_rank`]: score >= 70 ? 3 : 2, [`${C}as_of_date`]: '2026-12-06' };
     });
   }

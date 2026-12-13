@@ -1,4 +1,4 @@
-// DEPT Creative Questions: Looker extension entry (LookML `application:` dept_creative_questions).
+// DEPT Creative Compass: Looker extension entry (LookML `application:` dept_creative_compass).
 //
 // Classic IIFE bundle with the Extension SDK (like Creative Pulse and Reporting Suite · Creative).
 // Not the gstatic Data App module: Looker loads a manifest `application:` file as a classic script,
@@ -31,6 +31,6 @@ startRotator();
     root.innerHTML = '';
     createApp(root, api, host);
   } catch (e) {
-    root.innerHTML = `<pre style="font:13px/1.5 system-ui;color:#D2452A;padding:24px">DEPT Creative Questions could not start:\n${String((e && e.message) || e)}</pre>`;
+    root.innerHTML = `<pre style="font:13px/1.5 system-ui;color:#D2452A;padding:24px">DEPT Creative Compass could not start:\n${String((e && e.message) || e)}</pre>`;
   }
 })();

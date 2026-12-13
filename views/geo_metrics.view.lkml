@@ -45,8 +45,8 @@ view: +cross_client_geo_mockup_looker_dtable {
   dimension: country {
     group_label: "Geo"
     label: "Country"
-    description: "Country where the ad was delivered (standardised). Blank countries show as 'Unknown'."
-    sql: COALESCE(NULLIF(TRIM(${TABLE}."Country"), ''), 'Unknown') ;;
+    description: "Country where the ad was delivered, one English name per country (the table mixes names and ISO-2 codes). Blank or XX shows as 'Unknown'."
+    sql: @{country_name} ;;
   }
 
   dimension: state {

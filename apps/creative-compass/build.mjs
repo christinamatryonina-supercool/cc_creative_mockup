@@ -1,6 +1,6 @@
-// Builds the DEPT Creative Questions extension.
+// Builds the DEPT Creative Compass extension.
 //
-//   npm run build     -> ../../extensions/dept_creative_questions.js  (one classic IIFE script, served by manifest.lkml)
+//   npm run build     -> ../../extensions/dept_creative_compass.js  (one classic IIFE script, served by manifest.lkml)
 //   npm run preview   -> preview/bundle.js with mock data, opened at http://localhost:5181
 //
 // Classic script, not an ES module: Looker loads manifest application files as plain scripts.
@@ -17,7 +17,7 @@ const options = {
   entryPoints: [path.join(here, 'src', preview ? 'preview.js' : 'index.js')],
   outfile: preview
     ? path.join(here, 'preview', 'bundle.js')
-    : path.join(here, '..', '..', 'extensions', 'dept_creative_questions.js'),
+    : path.join(here, '..', '..', 'extensions', 'dept_creative_compass.js'),
   bundle: true,
   format: 'iife',
   target: 'es2020',
@@ -25,7 +25,7 @@ const options = {
   sourcemap: false,
   legalComments: 'none',
   loader: { '.css': 'text', '.svg': 'text' },
-  banner: { js: '/* DEPT Creative Questions: Looker extension bundle. Built by apps/creative-questions/build.mjs; do not edit. */' },
+  banner: { js: '/* DEPT Creative Compass: Looker extension bundle. Built by apps/creative-compass/build.mjs; do not edit. */' },
   logLevel: 'info',
 };
 

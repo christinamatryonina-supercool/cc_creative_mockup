@@ -25,18 +25,23 @@ view: cfi {
       WITH src AS (
         {% if cfi.geo_level._parameter_value == 'all' %}
         SELECT "Date" AS d, "Client" AS client, "Publisher" AS publisher, "Account_ID" AS account_id,
-               "Campaign_ID" AS campaign_id, "Campaign" AS campaign, "Ad_ID" AS ad_id, "Ad_Name" AS ad_name,
+               "Campaign_ID" AS campaign_id, "Campaign" AS campaign,
+               COALESCE(NULLIF("Ad_ID", ''), 'adgroup:' || NULLIF("AdGroup_ID", ''), 'campaign:' || NULLIF("Campaign_ID", '')) AS ad_id,
+               "Ad_Name" AS ad_name,
                'All geos' AS geo_value,
                "Cost" AS cost, "Impressions" AS impr, "Clicks" AS clicks, "Total_Conversions" AS conv,
                "Conversion_Type" AS conv_type, "Currency_Status" AS currency_status
         FROM @{creative_table}
         {% else %}
         SELECT "Date" AS d, "Client" AS client, "Publisher" AS publisher, "Account_ID" AS account_id,
-               "Campaign_ID" AS campaign_id, "Campaign" AS campaign, "Ad_ID" AS ad_id, "Ad_Name" AS ad_name,
+               "Campaign_ID" AS campaign_id, "Campaign" AS campaign,
+               -- Some platforms report geo per ad group or campaign, not per ad: score those at that grain.
+               COALESCE(NULLIF("Ad_ID", ''), 'adgroup:' || NULLIF("AdGroup_ID", ''), 'campaign:' || NULLIF("Campaign_ID", '')) AS ad_id,
+               COALESCE(NULLIF("Ad_Name", ''), 'All ads · ' || NULLIF("AdGroup", ''), 'All ads · ' || "Campaign") AS ad_name,
                {% if cfi.geo_level._parameter_value == 'state' %}
-               COALESCE(NULLIF(TRIM("State"), '') || ', US', NULLIF(TRIM("Country"), ''), 'Unknown')
+               COALESCE(NULLIF(TRIM("State"), '') || ', US', @{country_name})
                {% else %}
-               COALESCE(NULLIF(TRIM("Country"), ''), 'Unknown')
+               @{country_name}
                {% endif %} AS geo_value,
                "Cost" AS cost, "Impressions" AS impr, "Clicks" AS clicks, "Total_Conversions" AS conv,
                "Conversion_Type" AS conv_type, "Currency_Status" AS currency_status
@@ -123,7 +128,8 @@ view: cfi {
              END AS cfi_score,
              enough_volume AND ( s_ctr IS NULL OR s_cpm IS NULL OR s_cpa IS NULL
                                  OR (freq_applicable AND s_freq IS NULL) ) AS cfi_partial,
-             CASE WHEN freq_applicable THEN 'proxy' ELSE 'not applicable' END AS freq_source
+             CASE WHEN freq_applicable THEN 'proxy' ELSE 'not applicable' END AS freq_source,
+             CASE WHEN sc.ad_id LIKE 'adgroup:%' THEN 'Ad group' WHEN sc.ad_id LIKE 'campaign:%' THEN 'Campaign' ELSE 'Ad' END AS grain
       FROM sc ;;
   }
 
@@ -212,6 +218,11 @@ view: cfi {
               ELSE 'CPA increase' END ;;
   }
   dimension: freq_source { label: "Frequency Source" group_label: "Components" sql: ${TABLE}.freq_source ;; }
+  dimension: grain {
+    label: "Scored At"
+    description: "Ad when the source reports geo per ad. Ad group / Campaign when the platform's geo report has no ad (all ads in it scored together)."
+    sql: ${TABLE}.grain ;;
+  }
 
   # ---------------------------------------------------------------- components (0-100 and raw %)
   dimension: s_freq { label: "Frequency score" group_label: "Components" type: number sql: ${TABLE}.s_freq ;; value_format_name: decimal_0 }

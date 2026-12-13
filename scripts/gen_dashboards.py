@@ -8,7 +8,7 @@
                              Fatigue          CFI: geo x platform matrix, top 10 refresh priorities, components
     creative_pulse         the DEPT Creative Pulse app in one full-width extension tile
     reporting_suite_creative  the Reporting Suite · Creative Data App in one full-width extension tile
-    creative_questions     the DEPT · Creative Questions app (question-led, Cross-Client Pulse look) in one tile
+    creative_compass     the DEPT · Creative Compass app (question-led, Cross-Client Pulse look) in one tile
 
 Run:  python scripts/gen_dashboards.py
 """
@@ -523,7 +523,7 @@ def fatigue():
                      "Cell = spend-weighted CFI · red ≥ 70 · amber 40-70 · green &lt; 40 · * partial · blank = no scored creative", r)); r += 2
     E.append({"name": "matrix", "title": "Geo × platform fatigue matrix", "model": MODEL, "explore": "creative_fatigue", "type": "looker_grid",
               "fields": [c("geo_value"), c("publisher"), c("cfi_weighted"), c("any_partial"), c("spend_l7")],
-              "pivots": [c("publisher")], "hidden_fields": [c("any_partial")],
+              "pivots": [c("publisher")], "hidden_fields": [c("any_partial")], "filters": {c("spend_l7"): ">=50"},
               "sorts": [c("spend_l7") + " desc 0", c("publisher")], "limit": 50, "column_limit": 10, "listen": L, **GRID,
               "show_totals": True, "show_row_totals": True,
               "series_labels": {c("geo_value"): "Geo", c("cfi_weighted"): "CFI", c("spend_l7"): "Spend L7D"},
@@ -535,7 +535,7 @@ def fatigue():
                      "Sorted by fatigue level, then CFI, then L7D spend · Main driver = the component adding the most points", r)); r += 2
     E.append({"name": "top10", "title": "Top 10 refresh priorities", "model": MODEL, "explore": "creative_fatigue", "type": "looker_grid",
               "fields": [c("publisher"), c("geo_value"), c("campaign"), c("ad_name"), c("fatigue_level"), c("recommended_action"),
-                         c("cfi_score"), c("cfi_partial"), c("spend_l7"), c("main_driver"), c("level_rank")],
+                         c("cfi_score"), c("cfi_partial"), c("spend_l7"), c("main_driver"), c("grain"), c("level_rank")],
               "hidden_fields": [c("cfi_partial"), c("level_rank")],
               "filters": {c("has_score"): "Yes"},
               "sorts": [c("level_rank") + " desc", c("cfi_score") + " desc", c("spend_l7") + " desc"], "limit": 10, "listen": L, **GRID,
@@ -609,9 +609,9 @@ def app():
           "extension_id": f"{MODEL}::reporting_suite_creative", "row": 0, "col": 0, "width": 24, "height": 64}]
     write("reporting_suite_creative", "Reporting Suite · Creative",
           "The Reporting Suite · Creative Data App (Checkr Reporting Suite look) in one tile: overview, leaderboard, creative detail, benchmarks, data health.", [], E)
-    E = [{"name": "creative_questions_app", "title": "DEPT · Creative Questions", "title_hidden": True, "type": "extension",
-          "extension_id": f"{MODEL}::dept_creative_questions", "row": 0, "col": 0, "width": 24, "height": 64}]
-    write("creative_questions", "DEPT · Creative Questions",
+    E = [{"name": "creative_compass_app", "title": "DEPT · Creative Compass", "title_hidden": True, "type": "extension",
+          "extension_id": f"{MODEL}::dept_creative_compass", "row": 0, "col": 0, "width": 24, "height": 64}]
+    write("creative_compass", "DEPT · Creative Compass",
           "Question-led creative app (DEPT Cross-Client Pulse look): are creatives earning their spend, winners and leaks, fatigue, where, pipeline and data health.", [], E)
 
 

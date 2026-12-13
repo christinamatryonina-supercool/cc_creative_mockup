@@ -1,21 +1,24 @@
-// DEPT Creative Questions: a question-led creative app in the DEPT Cross-Client Pulse look.
+// DEPT Creative Compass: a question-led creative app in the DEPT Cross-Client Pulse look.
 // Each tab opens with a headline answer (hero), then one card per business question:
 // the question, a sentence that answers it from the data, the evidence, and "how we read it".
 import css from './styles.css';
 import { deptLogo, asterisk } from './logo.js';
 import { injectLoaderCss, loaderHTML, startRotator } from './loader.js';
 import { fmt, esc, isNum, longDate, shortDate } from '../../creative-pulse/src/format.js';
+import { trendCombo, priorityMap, wearCurve, stackBar } from './viz.js';
+import { usTileMap, worldBubbleMap, countryName } from '../../creative-pulse/src/geomap.js';
 import {
   EX, DASH, PERIODS, FILTERS, b, s, fb, fr, g, c, ca, pubColor, fmtColor, CFI_MEDIUM, CFI_HIGH,
 } from './model.js';
 
 const TABS = [
   { key: 'pulse', label: 'Pulse', eyebrow: 'Are creatives earning their spend?' },
-  { key: 'winners', label: 'Winners & leaks', eyebrow: 'Where should budget move?' },
-  { key: 'fatigue', label: 'Fatigue', eyebrow: 'What needs a refresh?' },
-  { key: 'where', label: 'Where', eyebrow: 'Where does it work?' },
-  { key: 'pipeline', label: 'Pipeline & health', eyebrow: 'Are we feeding the machine?' },
+  { key: 'winners', label: 'Budget moves', eyebrow: 'Where should budget move?' },
+  { key: 'fatigue', label: 'Refresh', eyebrow: 'What is wearing out?' },
+  { key: 'where', label: 'Geo', eyebrow: 'Where does it work?' },
+  { key: 'pipeline', label: 'Pipeline', eyebrow: 'Are we feeding the machine?' },
 ];
+const MAP_METRICS = [{ key: 'spend', label: 'Spend' }, { key: 'cpa', label: 'CPA vs avg' }, { key: 'ctr', label: 'CTR vs avg' }];
 const LOADING = {
   pulse: 'Reading the creative pulse…', winners: 'Sorting winners from leaks…', fatigue: 'Checking for tired creatives…',
   where: 'Mapping the spend…', pipeline: 'Counting new launches…',
@@ -42,7 +45,7 @@ const levelCls = (v) => ({ High: 'hi', Medium: 'mid', Low: 'lo' }[level(v)] || '
 const levelBadge = (l) => `<span class="badge ${{ High: 'bad', Medium: 'warn', Low: 'good' }[l] || 'muted'}">${esc(l || 'Insufficient data')}</span>`;
 
 export function createApp(root, api, host = {}) {
-  const st = { tab: 'pulse', period: 'd30', client: '', publisher: '', conv: '', geoLevel: 'country' };
+  const st = { tab: 'pulse', period: 'd30', client: '', publisher: '', conv: '', geoLevel: 'country', mapMetric: 'spend' };
   const opts = { clients: [], publishers: [], convs: [] };
   const data = {};
   const busy = {};
@@ -77,16 +80,20 @@ export function createApp(root, api, host = {}) {
   const run = (ex, fields, extra = {}, sorts = [], limit = 500, o = {}) =>
     api.run({ explore: EX[ex], fields, filters: { ...filtersFor(ex, o), ...extra }, sorts, limit }).then((r) => r || []);
 
+  // 12 weeks of spend, CTR, CPM and CPA for the line charts (ignores the period picker on purpose).
+  const weekly = () => run('perf', [b('date_week'), b('total_spend'), b('ctr'), b('cpm'), b('cpa')],
+    { [b('date_filter')]: '84 days', [b('date_date')]: '84 days' }, [`${b('date_week')} asc`], 20, { date: false }).catch(() => []);
   const LOADERS = {
     async pulse() {
       const K = ['total_spend', 'ctr', 'cpa', 'selected_conversions', 'cpm', 'active_creatives'];
-      const [kpi, ads, formats] = await Promise.all([
+      const [kpi, ads, formats, trend] = await Promise.all([
         run('perf', [...K.flatMap((k) => [b(`${k}_cur`), b(`${k}_chg`)]), b('data_through')]),
         run('perf', [b('ad_key'), b('ad_name'), b('publisher'), b('client'), b('total_spend_cur'), b('ctr_cur'), b('ctr_prev'), b('cpa_cur'), b('cpa_prev')],
           {}, [`${b('total_spend_cur')} desc`], 60),
         run('perf', [b('creative_format_group'), b('total_spend_cur'), b('ctr_cur'), b('cpa_cur')], {}, [`${b('total_spend_cur')} desc`], 50),
+        weekly(),
       ]);
-      return { kpi: kpi[0] || {}, ads, formats };
+      return { kpi: kpi[0] || {}, ads, formats, trend };
     },
     async winners() {
       const [rows, bench] = await Promise.all([
@@ -98,25 +105,34 @@ export function createApp(root, api, host = {}) {
       return { rows, bench };
     },
     async fatigue() {
-      const [kpi, matrix, top, drivers] = await Promise.all([
+      const [kpi, matrix, top, drivers, trend, dots] = await Promise.all([
         run('cfi', [c('cfi_weighted'), c('any_partial'), c('high_creatives'), c('medium_creatives'), c('scored_creatives'),
           c('insufficient_creatives'), c('share_spend_high'), c('spend_l7_high'), c('spend_l7')]),
         run('cfi', [c('geo_value'), c('publisher'), c('cfi_weighted'), c('any_partial'), c('spend_l7')], {}, [`${c('spend_l7')} desc`], 1000),
-        run('cfi', [c('publisher'), c('geo_value'), c('campaign'), c('ad_name'), c('fatigue_level'), c('recommended_action'), c('cfi_score'),
+        run('cfi', [c('ad_key'), c('publisher'), c('geo_value'), c('campaign'), c('ad_name'), c('fatigue_level'), c('recommended_action'), c('cfi_score'),
           c('cfi_partial'), c('spend_l7'), c('main_driver'), c('level_rank'), c('as_of_date')],
           { [c('has_score')]: 'Yes' }, [`${c('level_rank')} desc`, `${c('cfi_score')} desc`, `${c('spend_l7')} desc`], 10),
         run('cfi', [c('main_driver'), c('scored_creatives'), c('spend_l7')], { [c('has_score')]: 'Yes' }, [`${c('spend_l7')} desc`], 10),
+        weekly(),
+        run('cfi', [c('ad_key'), c('ad_name'), c('publisher'), c('geo_value'), c('fatigue_level'), c('cfi_score'), c('cfi_partial'), c('spend_l7')],
+          { [c('has_score')]: 'Yes' }, [`${c('spend_l7')} desc`], 300),
       ]);
-      return { kpi: kpi[0] || {}, matrix, top, drivers };
+      // Daily CTR of the top refresh priorities (all geos, main table) for the wear-out curves.
+      const keys = [...new Set(top.map((r) => val(r, c('ad_key'))).filter(Boolean))].slice(0, 4);
+      const curves = keys.length ? await run('perf', [b('ad_key'), b('date_date'), b('total_impressions'), b('ctr')],
+        { [b('date_filter')]: '35 days', [b('ad_key')]: keys.map(escFilter).join(',') }, [`${b('date_date')} asc`], 500, { date: false }).catch(() => []) : [];
+      return { kpi: kpi[0] || {}, matrix, top, drivers, trend, dots, curves };
     },
     async where() {
-      const [kpi, geos, creatives] = await Promise.all([
+      const [kpi, geos, creatives, countries, states] = await Promise.all([
         run('geo', [g('total_spend'), g('countries'), g('us_states'), g('share_spend_unknown_country'), g('ctr'), g('cpa')]),
         run('geo', [g('geo'), g('total_spend'), g('total_impressions'), g('ctr'), g('conversions'), g('cpa')], {}, [`${g('total_spend')} desc`], 200),
         run('geo', [g('geo'), ca('ad_name'), g('publisher'), g('total_spend'), g('ctr'), g('cpa')],
           { [g('total_impressions')]: '>=1000' }, [`${g('total_spend')} desc`], 500),
+        run('geo', [g('country'), g('total_spend'), g('ctr'), g('conversions'), g('cpa')], {}, [`${g('total_spend')} desc`], 250),
+        run('geo', [g('state'), g('total_spend'), g('ctr'), g('conversions'), g('cpa')], { [g('has_state')]: 'Yes' }, [`${g('total_spend')} desc`], 60),
       ]);
-      return { kpi: kpi[0] || {}, geos, creatives };
+      return { kpi: kpi[0] || {}, geos, creatives, countries, states };
     },
     async pipeline() {
       const [rows, fresh, dq] = await Promise.all([
@@ -184,8 +200,15 @@ export function createApp(root, api, host = {}) {
   // ------------------------------------------------------------------ chrome
   function header() {
     return `<header class="bar"><div class="brand">${deptLogo()}
-      <div class="brand-txt"><span class="eyebrow">Internal · Creative</span><span class="brand-name">Creative Questions</span></div></div>
-      <nav class="tabs" role="tablist">${TABS.map((t) => `<button role="tab" data-tab="${t.key}" aria-selected="${t.key === st.tab}" class="${t.key === st.tab ? 'on' : ''}">${t.label}</button>`).join('')}</nav></header>`;
+      <div class="brand-txt"><span class="eyebrow">Internal · Creative</span><span class="brand-name">Creative Compass</span></div></div>
+      <span class="bar-tag">Five questions · one answer each</span></header>
+      <nav class="nav" role="tablist">${TABS.map((t, i) => `<button role="tab" data-tab="${t.key}" aria-selected="${t.key === st.tab}" class="${t.key === st.tab ? 'on' : ''}">
+        <span class="n">0${i + 1}</span><span class="l">${t.label}</span><span class="qq">${t.eyebrow}</span></button>`).join('')}</nav>`;
+  }
+  function nextTab() {
+    const i = TABS.findIndex((t) => t.key === st.tab);
+    const n = TABS[(i + 1) % TABS.length];
+    return `<button class="next" data-tab="${n.key}"><span>Next question · 0${TABS.indexOf(n) + 1}</span><b>${n.eyebrow} →</b></button>`;
   }
   function select(key, label, list, empty) {
     return `<label class="pick ${st[key] ? 'on' : ''}"><span>${label}</span><select data-k="${key}">
@@ -240,6 +263,24 @@ export function createApp(root, api, host = {}) {
         ${extra ? extra.cells(i).map((x) => `<span class="pb-val">${x}</span>`).join('') : ''}</li>`).join('')}</ul>`;
   }
 
+  // Weekly rows -> chart points; the latest week is usually partial, flagged in the label.
+  function weeks(rows, lineField) {
+    return (rows || []).map((r, i, a) => {
+      const wk = String(val(r, b('date_week')) || '').slice(0, 10);
+      const x = { wk, label: shortDate(wk) + (i === a.length - 1 ? '*' : ''), bar: N(r, b('total_spend')) || 0, line: N(r, b(lineField)), ctr: N(r, b('ctr')), cpm: N(r, b('cpm')), cpa: N(r, b('cpa')) };
+      x.tip = `Week of ${shortDate(wk)}${i === a.length - 1 ? ' (partial)' : ''} · spend ${fmt(x.bar, 'usdc')} · CTR ${pct(x.ctr, 2)} · CPM ${fmt(x.cpm, 'usd2')} · CPA ${fmt(x.cpa, 'usd0')}`;
+      return x;
+    }).filter((x) => x.wk);
+  }
+  // Average of the last n full weeks vs the n before (latest partial week left out).
+  function wow(pts, f, n = 4) {
+    const full = pts.slice(0, -1);
+    const a = full.slice(-n).map((x) => x[f]).filter(isNum); const z = full.slice(-2 * n, -n).map((x) => x[f]).filter(isNum);
+    if (!a.length || !z.length) return null;
+    const m = (l) => l.reduce((t, x) => t + x, 0) / l.length;
+    return m(a) / m(z) - 1;
+  }
+
   // Tab 1 · Pulse
   function viewPulse(d) {
     const k = d.kpi;
@@ -289,12 +330,19 @@ export function createApp(root, api, host = {}) {
     const fTot = sum(fm, (x) => x.v);
     const fAnswer = fm.length ? `<b>${esc(fm[0].k)}</b> carries <span class="accent">${Math.round(100 * fm[0].v / (fTot || 1))}%</span> of spend${fm[1] ? `, then ${esc(fm[1].k)} (${Math.round(100 * fm[1].v / (fTot || 1))}%)` : ''}.${fm.find((x) => x.k === 'Other / Unknown') ? ` ${Math.round(100 * fm.find((x) => x.k === 'Other / Unknown').v / (fTot || 1))}% has no known format.` : ''}` : 'No spend in this period.';
 
+    const tp = weeks(d.trend, 'cpa');
+    const cpaW = wow(tp, 'cpa'); const spW = wow(tp, 'bar');
+    const trendAnswer = tp.length > 3 ? `Over the last 4 full weeks spend moved <b>${chg(spW)}</b> and CPA <b class="${isNum(cpaW) && cpaW <= 0 ? 'good' : 'bad'}">${chg(cpaW)}</b> vs the 4 weeks before.${isNum(cpaW) && isNum(spW) && cpaW > 0.05 && spW > 0.05 ? ' More money is buying conversions at a higher price: check the Refresh tab.' : isNum(cpaW) && cpaW < -0.05 ? ' Efficiency is improving.' : ''}` : 'Not enough weeks of data for a trend.';
+    const trendChart = tp.length ? trendCombo(tp, { bar: { label: 'Spend per week', fmt: (v) => fmt(v, 'usdc') }, line: { label: 'CPA', fmt: (v) => fmt(v, 'usd0') },
+      refs: isNum(cpa) ? [{ v: cpa, label: `period CPA ${fmt(cpa, 'usd0')}`, color: '#77726C' }] : [] })
+ : '<p class="empty">No weekly data.</p>';
     return hero(h1, lede)
       + q(1, 'Are our creatives earning their spend?', verdict, kpis, 'CPA is spend ÷ conversions of one type (the primary conversion per client and platform unless you pick one). Green = better than the previous period of the same length.')
-      + `<div class="grid g-1-1">${q(2, 'What changed since last period?', changed,
+      + q(2, 'How has it moved week by week?', trendAnswer, trendChart, 'Last 12 weeks, whatever period you picked above. Bars = spend, line = CPA (primary conversion). * = the current week, still filling in.', '12 weeks')
+      + `<div class="grid g-1-1">${q(3, 'What changed since last period?', changed,
         `<div class="grid g-1-1" style="margin:0"><div><div class="sub" style="margin-bottom:6px">CTR up</div>${mv(up, 'up')}</div><div><div class="sub" style="margin-bottom:6px">CTR down</div>${mv(down, 'down')}</div></div>`,
         'Top 60 creatives by spend that ran in both periods; % = change in CTR, right = CTR now.')}
-        ${q(3, 'Which formats carry the budget?', fAnswer,
+        ${q(4, 'Which formats carry the budget?', fAnswer,
           bars(fm.slice(0, 8), { color: fmtColor, total: fTot, extra: { head: ['Format', 'CTR', 'CPA'], cells: (i) => [pct(i.ctr, 2), fmt(i.cpa, 'usd0')] } }),
           'Format comes from the platform\'s creative type; Unknown / Other cannot be benchmarked.')}</div>`;
   }
@@ -350,66 +398,124 @@ export function createApp(root, api, host = {}) {
         heat, 'Last 90 days. Each format is compared with its client × platform × month baseline, so clients of different sizes sit on one scale. Cells need ≥ 2 clients and ≥ 10 creatives.');
   }
 
-  // Tab 3 · Fatigue
+  // Tab 3 · Refresh (CFI)
   function viewFatigue(d) {
     const k = d.kpi;
     const v = (m) => N(k, c(m));
     const high = v('high_creatives') || 0; const share = v('share_spend_high'); const w = v('cfi_weighted');
     const asOf = val(d.top[0], c('as_of_date'));
-    const h1 = high ? `<span class="accent">${fmt(high, 'int')}</span> creatives need a refresh next sprint` : 'No creative is <span class="accent">highly fatigued</span>';
-    const lede = `<b>${fmt(v('spend_l7_high'), 'usdc')}</b> of last-7-day spend (${pct(share, 0)}) sits on High-fatigue creatives. Spend-weighted CFI is <b>${isNum(w) ? Math.round(w) : '—'}${v('any_partial') > 0 ? '*' : ''}</b>${asOf ? `, as of ${longDate(asOf)}` : ''}. ${fmt(v('insufficient_creatives'), 'int')} creatives have too little data to score.`;
+    const h1 = high ? `<span class="accent">${fmt(high, 'int')}</span> creatives are wearing out` : 'No creative is <span class="accent">wearing out</span>';
+    const lede = `<b>${fmt(v('spend_l7_high'), 'usdc')}</b> of last-7-day spend (${pct(share, 0)}) runs on them: refresh next sprint. Spend-weighted fatigue index <b>${isNum(w) ? Math.round(w) : '—'}${v('any_partial') > 0 ? '*' : ''}</b> of 100${asOf ? `, as of ${longDate(asOf)}` : ''}.`;
     const kpis = `<div class="kpis k4">${[
-      kpiCard('CFI (spend-weighted)', isNum(w) ? `${Math.round(w)}${v('any_partial') > 0 ? '*' : ''}` : '—', undefined, '', level(w) ? `${level(w)} fatigue` : '', true),
-      kpiCard('High (≥ 70)', fmt(high, 'int'), undefined, '', 'refresh next sprint'),
-      kpiCard('Medium (40-70)', fmt(v('medium_creatives'), 'int'), undefined, '', 'add to next brief'),
-      kpiCard('Scored', fmt(v('scored_creatives'), 'int'), undefined, '', `${fmt(v('insufficient_creatives'), 'int')} insufficient data`),
+      kpiCard('Fatigue index', isNum(w) ? `${Math.round(w)}${v('any_partial') > 0 ? '*' : ''}` : '—', undefined, '', level(w) ? `${level(w)} · spend-weighted` : '', true),
+      kpiCard('Refresh now (≥ 70)', fmt(high, 'int'), undefined, '', `${fmt(v('spend_l7_high'), 'usdc')} spend L7D`),
+      kpiCard('Watch (40-70)', fmt(v('medium_creatives'), 'int'), undefined, '', 'add to next brief'),
+      kpiCard('Scored', fmt(v('scored_creatives'), 'int'), undefined, '', `${fmt(v('insufficient_creatives'), 'int')} too small to score`),
     ].join('')}</div>`;
 
-    // matrix
-    const geoSpend = {};
-    for (const r of d.matrix) geoSpend[val(r, c('geo_value'))] = (geoSpend[val(r, c('geo_value'))] || 0) + (N(r, c('spend_l7')) || 0);
-    const geos = Object.entries(geoSpend).sort((a, x) => x[1] - a[1]).slice(0, 14).map((x) => x[0]);
-    const pubSpend = {};
-    for (const r of d.matrix) pubSpend[val(r, c('publisher'))] = (pubSpend[val(r, c('publisher'))] || 0) + (N(r, c('spend_l7')) || 0);
-    const pubs = Object.entries(pubSpend).sort((a, x) => x[1] - a[1]).map((x) => x[0]);
-    const find = (geo, p) => d.matrix.find((r) => val(r, c('geo_value')) === geo && val(r, c('publisher')) === p);
-    let worst = null;
-    const matrix = geos.length ? `<div class="tbl-wrap"><table class="mx"><thead><tr><th class="rowh">Geo</th>${pubs.map((p) => `<th><span class="sw" style="background:${pubColor(p)}"></span>${esc(p)}</th>`).join('')}<th>Spend L7D</th></tr></thead><tbody>
-      ${geos.map((geo) => `<tr><td class="rowh" title="${esc(geo)}">${esc(geo)}</td>${pubs.map((p) => {
-        const r = find(geo, p);
-        const x = r ? N(r, c('cfi_weighted')) : null;
-        if (!isNum(x)) return '<td class="none" title="No scored creative">—</td>';
-        const sp = N(r, c('spend_l7')) || 0;
-        if (!worst || x * Math.sqrt(sp) > worst.score) worst = { geo, p, x, sp, score: x * Math.sqrt(sp) };
-        return `<td class="${levelCls(x)} ${sp < 200 ? 'thin' : ''}" title="${esc(geo)} · ${esc(p)} · spend L7D ${fmt(sp, 'usd0')}">${Math.round(x)}${N(r, c('any_partial')) > 0 ? '*' : ''}</td>`;
-      }).join('')}<td class="spend">${fmt(geoSpend[geo], 'usdc')}</td></tr>`).join('')}</tbody></table></div>
-      <div class="legend" style="margin-top:8px"><i style="background:#FBE6E1"></i> High ≥ 70 <i style="background:#FCF0D9"></i> Medium 40-70 <i style="background:#E3F3EB"></i> Low &lt; 40 <i style="background:#F3F1EE"></i> — no data · * partial · faded = under $200 spend</div>`
-      : '<p class="empty">No scored creatives for these filters.</p>';
-    const mAnswer = worst ? `The hot spot is <b>${esc(worst.p)}</b> in <b>${esc(worst.geo)}</b>: CFI <span class="accent">${Math.round(worst.x)}</span> on ${fmt(worst.sp, 'usdc')} of last-7-day spend.` : 'Nothing to score for these filters.';
+    // 1 · account-level wear: weekly CTR (line) on spend (bars)
+    const tp = weeks(d.trend, 'ctr');
+    const ctrW = wow(tp, 'ctr'); const cpmW = wow(tp, 'cpm');
+    const wearAnswer = tp.length > 3
+      ? `CTR is <b class="${isNum(ctrW) && ctrW < 0 ? 'bad' : 'good'}">${chg(ctrW)}</b> and CPM <b class="${isNum(cpmW) && cpmW > 0 ? 'bad' : 'good'}">${chg(cpmW)}</b> over the last 4 full weeks vs the 4 before.${isNum(ctrW) && ctrW < -0.05 && isNum(cpmW) && cpmW > 0 ? ' Fewer clicks for a higher price is the classic wear-out pattern.' : isNum(ctrW) && ctrW < -0.05 ? ' Clicks are fading: the refresh list below is where it comes from.' : ' No account-wide wear-out: fatigue is local to the creatives below.'}`
+      : 'Not enough weeks of data for a trend.';
+    const wearChart = tp.length ? trendCombo(tp, { bar: { label: 'Spend per week', fmt: (x) => fmt(x, 'usdc') }, line: { label: 'CTR', fmt: (x) => pct(x, 2) } }) : '<p class="empty">No weekly data.</p>';
 
+    // 2 · priority map
+    const dots = (d.dots || []).map((r) => ({ key: val(r, c('ad_key')) + '|' + val(r, c('geo_value')), x: N(r, c('spend_l7')) || 0, y: N(r, c('cfi_score')),
+      label: val(r, c('ad_name')) || '(no name)', color: pubColor(val(r, c('publisher'))), partial: val(r, c('cfi_partial')) === 'Yes' || val(r, c('cfi_partial')) === true,
+      pub: val(r, c('publisher')) })).filter((p) => isNum(p.y) && p.x > 0);
+    const hiDots = dots.filter((p) => p.y >= CFI_HIGH);
+    const pubsIn = [...new Set(dots.map((p) => p.pub))];
+    const mapAnswer = dots.length
+      ? `${hiDots.length ? `<b>${hiDots.length}</b> of the top ${dots.length} creatives by spend sit in the red band, carrying <span class="accent">${fmt(sum(hiDots, (p) => p.x), 'usdc')}</span> last week. Top-right first: high fatigue <i>and</i> real money.` : `None of the top ${dots.length} creatives by spend is in the red band.`}`
+      : 'No scored creative for these filters.';
+    const map = dots.length ? `${priorityMap(dots, { xFmt: (x) => fmt(x, 'usdc'), medium: CFI_MEDIUM, high: CFI_HIGH })}
+      <div class="vlegend">${pubsIn.map((p) => `<span><i style="background:${pubColor(p)}"></i>${esc(p)}</span>`).join('')}<span class="muted">bubble size = spend · hover a bubble for the creative</span></div>` : '<p class="empty">Nothing to plot.</p>';
+
+    // 3 · wear-out curves of the top priorities
+    const byKey = {};
+    for (const r of d.curves || []) {
+      const key = val(r, b('ad_key'));
+      (byKey[key] = byKey[key] || []).push({ d: String(val(r, b('date_date')) || '').slice(0, 10), ctr: N(r, b('ctr')) });
+    }
+    const seen = new Set();
+    const tops = d.top.filter((r) => { const kk = val(r, c('ad_key')); if (!kk || seen.has(kk)) return false; seen.add(kk); return true; }).slice(0, 4);
+    const lastDay = Object.values(byKey).flat().reduce((m, x) => (x.d > m ? x.d : m), '');
+    const l7From = lastDay ? new Date(Date.parse(`${lastDay}T00:00:00Z`) - 6 * 864e5).toISOString().slice(0, 10) : null;
+    const curveCards = tops.map((r) => {
+      const days = (byKey[val(r, c('ad_key'))] || []).sort((x, y) => (x.d < y.d ? -1 : 1));
+      const base = days.filter((x) => x.d < l7From && isNum(x.ctr)); const rec = days.filter((x) => x.d >= l7From && isNum(x.ctr));
+      const m = (l) => l.reduce((t, x) => t + x.ctr, 0) / (l.length || 1);
+      const delta = base.length && rec.length ? m(rec) / m(base) - 1 : null;
+      return `<div class="wear-card"><div class="wc-head"><span class="sw" style="background:${pubColor(val(r, c('publisher')))}"></span>
+          <span class="wc-name" title="${esc(val(r, c('ad_name')))}">${esc(val(r, c('ad_name')))}</span>${levelBadge(val(r, c('fatigue_level')))}</div>
+        <div class="wc-sub">${esc(val(r, c('publisher')))} · ${esc(val(r, c('geo_value')))} · CFI <b>${Math.round(N(r, c('cfi_score')) || 0)}</b> · ${fmt(N(r, c('spend_l7')), 'usd0')} L7D</div>
+        ${wearCurve(days, { l7From })}
+        <div class="wc-foot">CTR last 7 days vs before: <b class="${isNum(delta) && delta < 0 ? 'bad' : 'good'}">${chg(delta)}</b> · driver: ${esc(String(val(r, c('main_driver')) || '—').toLowerCase())}</div></div>`;
+    }).join('');
+    const curveAnswer = tops.length ? `Each line is the creative's daily CTR across all geos: <b>dashed black</b> = its days 8-35 average, <b style="color:var(--orange)">dashed orange</b> = the last 7 days. A line sliding under its own average is wear-out you can see.` : 'Nothing to refresh.';
+
+    // 4 · top 10 table
     const top = d.top;
-    const topTbl = top.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="t">#</th><th class="t">Platform</th><th class="t">Geo</th><th class="t">Campaign</th><th class="t">Creative / Ad</th>
-      <th class="t">Fatigue</th><th class="t">Recommended action</th><th class="n">CFI</th><th class="n">Spend L7D</th><th class="t">Main driver</th></tr></thead><tbody>
+    const topTbl = top.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="t">#</th><th class="t">Platform</th><th class="t">Geo</th><th class="t">Creative / Ad</th>
+      <th class="t">Level</th><th class="t">Action</th><th class="n">CFI</th><th class="n">Spend L7D</th><th class="t">Main driver</th></tr></thead><tbody>
       ${top.map((r, i) => `<tr><td class="t muted">${i + 1}</td><td class="t"><span class="sw" style="background:${pubColor(val(r, c('publisher')))}"></span>${esc(val(r, c('publisher')))}</td>
-        <td class="t">${esc(val(r, c('geo_value')))}</td><td class="t muted name" title="${esc(val(r, c('campaign')))}">${esc(val(r, c('campaign')))}</td>
-        <td class="t name" title="${esc(val(r, c('ad_name')))}">${esc(val(r, c('ad_name')))}</td><td class="t">${levelBadge(val(r, c('fatigue_level')))}</td>
-        <td class="t">${esc(val(r, c('recommended_action')))}</td><td class="n"><b>${isNum(val(r, c('cfi_score'))) ? Math.round(N(r, c('cfi_score'))) : '—'}${val(r, c('cfi_partial')) === 'Yes' || val(r, c('cfi_partial')) === true ? '*' : ''}</b></td>
+        <td class="t">${esc(val(r, c('geo_value')))}</td>
+        <td class="t name" title="${esc(val(r, c('campaign')))} · ${esc(val(r, c('ad_name')))}">${esc(val(r, c('ad_name')))}<small class="muted" style="display:block">${esc(val(r, c('campaign')))}</small></td><td class="t">${levelBadge(val(r, c('fatigue_level')))}</td>
+        <td class="t">${esc(val(r, c('recommended_action')))}</td><td class="n"><span class="cfi-pill ${levelCls(N(r, c('cfi_score')))}">${isNum(val(r, c('cfi_score'))) ? Math.round(N(r, c('cfi_score'))) : '—'}${val(r, c('cfi_partial')) === 'Yes' || val(r, c('cfi_partial')) === true ? '*' : ''}</span></td>
         <td class="n">${fmt(N(r, c('spend_l7')), 'usd0')}</td><td class="t muted">${esc(val(r, c('main_driver')) || '')}</td></tr>`).join('')}</tbody></table></div>`
       : '<p class="empty ok">✓ No creative to refresh.</p>';
-    const tAnswer = top.length ? `Start with <b>${esc(val(top[0], c('ad_name')))}</b> on ${esc(val(top[0], c('publisher')))} in ${esc(val(top[0], c('geo_value')))}: CFI ${Math.round(N(top[0], c('cfi_score')) || 0)}, driven by ${esc(String(val(top[0], c('main_driver')) || 'several signals').toLowerCase())}.` : 'Nothing to refresh.';
 
-    const dr = d.drivers.map((r) => ({ k: val(r, c('main_driver')) || 'None', v: N(r, c('spend_l7')) || 0, n: N(r, c('scored_creatives')) || 0 })).filter((x) => x.k !== 'None');
-    const dTot = sum(dr, (x) => x.v);
+    // 5 · where (geo x platform), hiding geos with almost no spend
+    const MIN_GEO = 50;
+    const geoSpend = {}; const pubSpend = {};
+    for (const r of d.matrix) {
+      geoSpend[val(r, c('geo_value'))] = (geoSpend[val(r, c('geo_value'))] || 0) + (N(r, c('spend_l7')) || 0);
+      pubSpend[val(r, c('publisher'))] = (pubSpend[val(r, c('publisher'))] || 0) + (N(r, c('spend_l7')) || 0);
+    }
+    const geosAll = Object.entries(geoSpend).sort((a, x) => x[1] - a[1]);
+    const geos = geosAll.filter((x) => x[1] >= MIN_GEO && x[0] !== 'Unknown').slice(0, 12).map((x) => x[0]);
+    const hidden = geosAll.length - geos.length;
+    const pubs = Object.entries(pubSpend).sort((a, x) => x[1] - a[1]).map((x) => x[0]).filter((p) => d.matrix.some((r) => val(r, c('publisher')) === p && isNum(N(r, c('cfi_weighted')))));
+    const find = (geo, p) => d.matrix.find((r) => val(r, c('geo_value')) === geo && val(r, c('publisher')) === p);
+    let whereBody;
+    if (!geos.length || !pubs.length) whereBody = '<p class="empty">No scored creatives for these filters.</p>';
+    else if (pubs.length === 1) {
+      // one platform scored: a ranked bar per geo coloured by level reads better than a one-column grid
+      const items = geos.map((geo) => { const r = find(geo, pubs[0]); return { geo, x: r ? N(r, c('cfi_weighted')) : null, sp: geoSpend[geo], partial: r && N(r, c('any_partial')) > 0 }; })
+        .filter((x) => isNum(x.x)).sort((a, z) => z.x - a.x);
+      whereBody = `<ul class="cfibars">${items.map((x) => `<li><span class="cb-geo">${esc(x.geo)}</span><span class="cb-track"><span class="cb-fill ${levelCls(x.x)}" style="width:${Math.max(2, x.x)}%"></span>
+        <i style="left:${CFI_MEDIUM}%"></i><i style="left:${CFI_HIGH}%"></i></span><b>${Math.round(x.x)}${x.partial ? '*' : ''}</b><span class="muted">${fmt(x.sp, 'usdc')}</span></li>`).join('')}</ul>
+        <p class="note">Only <b>${esc(pubs[0])}</b> has enough data to score at this geo level. Pick <b>All geos</b> above to score every platform on the main table.</p>`;
+    } else {
+      whereBody = `<div class="tbl-wrap"><table class="mx"><thead><tr><th class="rowh">Geo</th>${pubs.map((p) => `<th><span class="sw" style="background:${pubColor(p)}"></span>${esc(p)}</th>`).join('')}<th>Spend L7D</th></tr></thead><tbody>
+      ${geos.map((geo) => `<tr><td class="rowh" title="${esc(geo)}">${esc(geo)}</td>${pubs.map((p) => {
+        const r = find(geo, p); const x = r ? N(r, c('cfi_weighted')) : null;
+        if (!isNum(x)) return '<td class="none" title="Not scored">—</td>';
+        const sp = N(r, c('spend_l7')) || 0;
+        return `<td class="${levelCls(x)} ${sp < 200 ? 'thin' : ''}" title="${esc(geo)} · ${esc(p)} · spend L7D ${fmt(sp, 'usd0')}">${Math.round(x)}${N(r, c('any_partial')) > 0 ? '*' : ''}</td>`;
+      }).join('')}<td class="spend">${fmt(geoSpend[geo], 'usdc')}</td></tr>`).join('')}</tbody></table></div>
+      <div class="legend" style="margin-top:8px"><i style="background:#FBE6E1"></i> ≥ 70 <i style="background:#FCF0D9"></i> 40-70 <i style="background:#E3F3EB"></i> &lt; 40 · * partial · faded = under $200</div>`;
+    }
+    if (hidden > 0) whereBody += `<p class="note">${hidden} geo${hidden > 1 ? 's' : ''} with under ${fmt(MIN_GEO, 'usd0')} last-7-day spend (or unknown) hidden.</p>`;
+
+    // 6 · why: drivers + level mix
     const DCOL = { 'CTR decline': '#FF5A1F', 'Frequency (proxy)': '#111111', 'CPM increase': '#7B5BE3', 'CPA increase': '#E7A33E' };
-    const dAnswer = dr.length ? `<b>${esc(dr.sort((a, x) => x.v - a.v)[0].k)}</b> is the main driver behind ${pct(dr[0].v / (dTot || 1), 0)} of scored spend.` : 'No driver stands out.';
+    const dr = d.drivers.map((r) => ({ k: val(r, c('main_driver')) || 'None', v: N(r, c('spend_l7')) || 0 })).filter((x) => x.k !== 'None').sort((a, x) => x.v - a.v);
+    const dTot = sum(dr, (x) => x.v);
+    const why = dr.length ? `${stackBar(dr.map((x) => ({ ...x, color: DCOL[x.k] || '#B9B4AE' })), { fmtV: (x) => fmt(x, 'usdc') })}` : '<p class="empty">No driver stands out.</p>';
+    const whyAnswer = dr.length ? `<b>${esc(dr[0].k)}</b> drives ${pct(dr[0].v / (dTot || 1), 0)} of scored spend${dr[0].k === 'Frequency (proxy)' ? ': the same people see it too often, so new visuals beat new targeting' : dr[0].k === 'CTR decline' ? ': people stopped clicking, a new hook or first frame is the fix' : dr[0].k === 'CPM increase' ? ': the auction is getting pricier, check audience overlap first' : ''}.` : 'No driver stands out.';
+
     return hero(h1, lede)
       + kpis
-      + q(1, 'Which creatives need a refresh, and where?', mAnswer, matrix,
-        `Cell = spend-weighted CFI of that platform in that geo (last 7 days vs days 8-35). ${st.geoLevel === 'all' ? 'All geos uses the main table (every platform).' : 'Country / US state use the geo table, so LinkedIn and Reddit are not in it: pick All geos to see them.'}`,
-        'geo × platform')
-      + q(2, 'Top 10 refresh priorities', tAnswer, topTbl, 'Sorted by fatigue level, then CFI, then last-7-day spend. High ≥ 70 = refresh required next sprint · Medium 40-70 = add to next creative brief · Low = no refresh needed.')
-      + q(3, 'Why are they fatigued?', dAnswer, bars(dr, { color: (x) => DCOL[x] || '#B9B4AE', total: dTot }),
-        'CFI = 35% frequency (proxy: daily impressions growing while the campaign\'s delivery is flat) + 30% CTR decline + 20% CPM increase + 15% CPA increase. Only the worse direction counts; a 50% deterioration (100% for CPA) scores 100. * = a component had too little data and its weight was spread over the others.');
+      + q(1, 'Is wear building up across the account?', wearAnswer, wearChart, 'Last 12 weeks, all creatives in the filters. A falling CTR line on flat or rising spend is fatigue showing up in the totals. * = current week, partial.', '12 weeks')
+      + q(2, 'Which creatives should we refresh first?', mapAnswer, map, `Top 300 scored creatives by last-7-day spend. Up = more fatigued (CFI 0-100: last 7 days vs days 8-35), right = more money at stake. ${st.geoLevel === 'all' ? '' : 'One dot per creative per geo.'}`, 'priority map')
+      + (tops.length ? q(3, 'Can we see it wearing out?', curveAnswer, `<div class="wear-grid">${curveCards}</div>`, 'Daily CTR from the main creative table (all geos, all placements) for the top 4 refresh priorities. Shaded = the last 7 days the CFI compares with days 8-35.', 'daily CTR, 35 days') : '')
+      + q(tops.length ? 4 : 3, 'The refresh list', top.length ? `Start with <b>${esc(val(top[0], c('ad_name')))}</b> on ${esc(val(top[0], c('publisher')))} in ${esc(val(top[0], c('geo_value')))}: CFI ${Math.round(N(top[0], c('cfi_score')) || 0)}, driven by ${esc(String(val(top[0], c('main_driver')) || 'several signals').toLowerCase())}.` : 'Nothing to refresh.', topTbl, '≥ 70 = refresh required next sprint · 40-70 = add to next creative brief · below 40 = no refresh needed. * = a component had too little data and its weight was spread over the others.')
+      + `<div class="grid g-1-1">${q(tops.length ? 5 : 4, 'Where is it happening?', geos.length ? `Fatigue by geo and platform, last 7 days.` : 'No scored geos.', whereBody,
+        st.geoLevel === 'all' ? 'All geos uses the main table, so every platform is scored.' : 'Country / US state use the geo table: LinkedIn and Reddit do not report geo, pick All geos to see them.', 'geo × platform')}
+        ${q(tops.length ? 6 : 5, 'Why are they fatigued?', whyAnswer, why, 'CFI = 35% frequency (proxy until reach lands) + 30% CTR decline + 20% CPM increase + 15% CPA increase. Share of scored spend by the biggest contributor per creative.')}</div>`;
   }
 
   // Tab 4 · Where
@@ -438,11 +544,37 @@ export function createApp(root, api, host = {}) {
       ${leaders.map((x) => `<tr><td class="t name">${esc(x.geo)}</td><td class="t name" title="${esc(x.name)}">${esc(x.name)}</td><td class="t"><span class="sw" style="background:${pubColor(x.pub)}"></span>${esc(x.pub)}</td>
         <td class="n">${fmt(x.v, 'usdc')}</td><td class="n">${pct(x.share, 0)}</td><td class="n">${pct(x.ctr, 2)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No creative data per geo.</p>';
     const conc = leaders.filter((x) => x.share >= 0.5);
+    // maps
+    const mm = st.mapMetric;
+    const metricOf = (x) => (mm === 'spend' ? x.v : mm === 'cpa' ? (isNum(x.cpa) && x.conv >= 5 && isNum(avgCpa) ? x.cpa / avgCpa : null) : (isNum(x.ctr) && isNum(avgCtr) ? x.ctr / avgCtr : null));
+    const fmtM = (v) => (mm === 'spend' ? fmt(v, 'usdc') : isNum(v) ? `${v >= 1 ? '+' : '−'}${Math.abs(Math.round((v - 1) * 100))}%` : '—');
+    const div = mm === 'spend' ? undefined : { mid: 1, low: mm === 'cpa' ? '#1C8C5E' : '#D2452A', high: mm === 'cpa' ? '#D2452A' : '#1C8C5E' };
+    const row = (r, f) => ({ k: val(r, g(f)), v: N(r, g('total_spend')) || 0, ctr: N(r, g('ctr')), cpa: N(r, g('cpa')), conv: N(r, g('conversions')) || 0 });
+    const ctry = (d.countries || []).map((r) => row(r, 'country')).filter((x) => x.k && x.v > 0);
+    const sts = (d.states || []).map((r) => row(r, 'state')).filter((x) => x.k && x.v > 0);
+    const tipOf = (x, name) => `${name}: ${fmt(x.v, 'usdc')} spend · CTR ${pct(x.ctr, 2)} · ${fmt(x.conv, 'int')} conv · CPA ${fmt(x.cpa, 'usd0')}`;
+    const seg = `<div class="seg map-seg">${MAP_METRICS.map((m) => `<button data-map="${m.key}" class="${m.key === mm ? 'on' : ''}">${m.label}</button>`).join('')}</div>`;
+    const ctryTot = sum(ctry, (x) => x.v);
+    const nonUS = ctry.filter((x) => countryName(x.k) !== 'United States' && countryName(x.k) !== 'Unknown');
+    const usShare = sum(ctry.filter((x) => countryName(x.k) === 'United States'), (x) => x.v) / (ctryTot || 1);
+    const world = ctry.length ? worldBubbleMap(ctry.map((x) => ({ key: x.k, value: x.v, tip: tipOf(x, countryName(x.k)),
+      color: mm === 'spend' ? undefined : (() => { const m = metricOf(x); return !isNum(m) ? '#B9B4AE' : (mm === 'cpa' ? m <= 1 : m >= 1) ? '#1C8C5E' : '#D2452A'; })() })),
+      { colorBy: (it) => it.color || '#FF5A1F' }) : '<p class="empty">No country data.</p>';
+    const worldAnswer = ctry.length ? `The US takes <span class="accent">${pct(usShare, 0)}</span> of geo spend${nonUS.length ? `; outside it, <b>${esc(countryName(nonUS[0].k))}</b> leads with ${fmt(nonUS[0].v, 'usdc')}${nonUS[1] ? `, then ${esc(countryName(nonUS[1].k))}` : ''}` : ''}.${mm !== 'spend' ? ' Green = better than the average, red = worse.' : ''}` : 'No country data.';
+    const stItems = sts.map((x) => ({ key: x.k, value: metricOf(x), tip: tipOf(x, x.k) }));
+    const usMap = sts.length ? '<div class="us-wrap">' + usTileMap(stItems, { fmt: fmtM, diverging: div }) + '</div>' : '<p class="empty">No US state data for these filters.</p>';
+    const bigSt = sts.filter((x) => x.conv >= 5 && isNum(x.cpa) && x.v >= 0.01 * sum(sts, (y) => y.v));
+    const bS = [...bigSt].sort((a, z) => a.cpa - z.cpa)[0]; const wS = [...bigSt].sort((a, z) => z.cpa - a.cpa)[0];
+    const usAnswer = sts.length ? `<b>${esc(sts[0].k)}</b> spends the most (${fmt(sts[0].v, 'usdc')}).${bS && wS && bS !== wS ? ` Cheapest conversions in <b class="good">${esc(bS.k)}</b> (${fmt(bS.cpa, 'usd0')} CPA), the most expensive in <b class="bad">${esc(wS.k)}</b> (${fmt(wS.cpa, 'usd0')}).` : ''}` : 'No US state data.';
+    const mapHow = mm === 'spend' ? 'Colour = spend.' : mm === 'cpa' ? 'Colour = CPA vs the average of these filters: green cheaper, red dearer. Needs 5+ conversions.' : 'Colour = CTR vs the average: green above, red below.';
     return hero(h1, lede)
-      + `<div class="grid g-1-1">${q(1, 'Where does the spend go?', geos.length ? `<b>${esc(geos[0].k)}</b>, <b>${esc(geos[1]?.k || '—')}</b> and <b>${esc(geos[2]?.k || '—')}</b> take ${pct(top3Share, 0)} of geo spend.` : 'No geo spend.',
-        bars(geos.slice(0, 12), { total: tot, color: (x, i) => 'var(--ink)' }), 'US is split by state where the platform reports it; other countries are whole.')}
-        ${q(2, 'Where does it work best?', workAnswer, workTbl, 'Geos with at least 1% of spend and 5 conversions. vs avg compares with the geo-table average for the same filters.')}</div>`
-      + q(3, 'Which creative leads in each top geo?',
+      + `<div class="map-bar"><span class="sub">Colour the maps by</span>${seg}</div>`
+      + q(1, 'Where in the world does the spend go?', worldAnswer, world, `Bubble size = spend, one bubble per country. ${mm === 'spend' ? '' : mapHow} Hover for numbers.`, 'world')
+      + q(2, 'How do US states compare?', usAnswer, usMap, `${mapHow} States come from platforms that report them (Google, Meta, Microsoft, DV360, TTD). Grey = no data.`, 'US states')
+      + `<div class="grid g-1-1">${q(3, 'Where does the spend concentrate?', geos.length ? `<b>${esc(geos[0].k)}</b>, <b>${esc(geos[1]?.k || '—')}</b> and <b>${esc(geos[2]?.k || '—')}</b> take ${pct(top3Share, 0)} of geo spend.` : 'No geo spend.',
+        bars(geos.slice(0, 10), { total: tot, color: () => 'var(--ink)' }), 'US is split by state where the platform reports it; other countries are whole.')}
+        ${q(4, 'Where does it work best?', workAnswer, workTbl, 'Geos with at least 1% of spend and 5 conversions. vs avg compares with the geo-table average for the same filters.')}</div>`
+      + q(5, 'Which creative leads in each top geo?',
         leaders.length ? `${conc.length ? `In ${conc.length} of ${leaders.length} top geos a single creative takes half the spend or more: a localised variant could reduce the risk of fatigue there.` : 'Spend in the top geos is spread over several creatives.'}` : 'No creative data per geo.',
         leadTbl, 'Creative names come from the main creative table (same Ad Key). Rows need 1,000+ impressions.')
       + '<p class="note">Geo coverage: LinkedIn and Reddit do not report geo; Microsoft PMax (~14% of Microsoft spend) and ~1% of Google spend have no geo; The Trade Desk is indicative. Totals here are a little below the Pulse tab.</p>';
@@ -508,13 +640,14 @@ export function createApp(root, api, host = {}) {
     else {
       try { body = VIEWS[t](data[t]); } catch (e) { body = `<div class="card err"><b>Could not draw this tab.</b><p class="note" style="color:inherit">${esc(e.message)}</p></div>`; }
     }
-    el.innerHTML = `${header()}${controls()}<main class="body ${busy[t] && data[t] ? 'is-busy' : ''}">${body}</main>${foot()}`;
+    el.innerHTML = `${header()}${controls()}<main class="body ${busy[t] && data[t] ? 'is-busy' : ''}">${body}${data[t] && !err[t] ? nextTab() : ''}</main>${foot()}`;
   }
 
   el.addEventListener('click', (e) => {
     const x = e.target.closest('button,a');
     if (!x) return;
-    if (x.dataset.tab && x.dataset.tab !== st.tab) { st.tab = x.dataset.tab; if (data[st.tab]) paint(); load(); }
+    if (x.dataset.tab && x.dataset.tab !== st.tab) { st.tab = x.dataset.tab; window.scrollTo?.({ top: 0, behavior: 'smooth' }); if (data[st.tab]) paint(); load(); }
+    else if (x.dataset.map) { st.mapMetric = x.dataset.map; paint(); }
     else if (x.dataset.period && x.dataset.period !== st.period) set({ period: x.dataset.period });
     else if (x.dataset.geo && x.dataset.geo !== st.geoLevel) { st.geoLevel = x.dataset.geo; delete data.fatigue; load(); }
     else if (x.dataset.act === 'retry') load();

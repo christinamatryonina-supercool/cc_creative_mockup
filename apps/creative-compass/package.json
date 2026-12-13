@@ -1,8 +1,8 @@
 {
-  "name": "creative-questions",
+  "name": "creative-compass",
   "version": "1.0.0",
   "private": true,
-  "description": "DEPT Creative Questions: question-led Looker extension (DEPT Cross-Client Pulse look) for LookML project cc_creative_mockup.",
+  "description": "DEPT Creative Compass: question-led Looker extension (DEPT Cross-Client Pulse look) for LookML project cc_creative_mockup.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

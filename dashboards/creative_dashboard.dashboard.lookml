@@ -1397,6 +1397,7 @@
     fields: ["cfi.geo_value", "cfi.publisher", "cfi.cfi_weighted", "cfi.any_partial", "cfi.spend_l7"]
     pivots: ["cfi.publisher"]
     hidden_fields: ["cfi.any_partial"]
+    filters: {"cfi.spend_l7": ">=50"}
     sorts: ["cfi.spend_l7 desc 0", "cfi.publisher"]
     limit: 50
     column_limit: 10
@@ -1433,7 +1434,7 @@
     model: "cc_creative_mockup"
     explore: "creative_fatigue"
     type: "looker_grid"
-    fields: ["cfi.publisher", "cfi.geo_value", "cfi.campaign", "cfi.ad_name", "cfi.fatigue_level", "cfi.recommended_action", "cfi.cfi_score", "cfi.cfi_partial", "cfi.spend_l7", "cfi.main_driver", "cfi.level_rank"]
+    fields: ["cfi.publisher", "cfi.geo_value", "cfi.campaign", "cfi.ad_name", "cfi.fatigue_level", "cfi.recommended_action", "cfi.cfi_score", "cfi.cfi_partial", "cfi.spend_l7", "cfi.main_driver", "cfi.grain", "cfi.level_rank"]
     hidden_fields: ["cfi.cfi_partial", "cfi.level_rank"]
     filters: {"cfi.has_score": "Yes"}
     sorts: ["cfi.level_rank desc", "cfi.cfi_score desc", "cfi.spend_l7 desc"]
