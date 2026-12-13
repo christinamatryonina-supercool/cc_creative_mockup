@@ -1,6 +1,8 @@
 connection: "snowflake-dwh"
 label: "DEPT · Cross-Client Creative"
 
+# Base table view first, then the refinements and derived views.
+include: "/views/cross_client_creative_mockup_looker_dtable.view.lkml"
 include: "/views/**/*.view.lkml"
 include: "/dashboards/**/*.dashboard.lookml"
 
