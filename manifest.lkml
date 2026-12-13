@@ -110,6 +110,25 @@ application: reporting_suite_creative {
   }
 }
 
+# Question-led app in the DEPT Cross-Client Pulse look: each card asks a manager's
+# question and answers it from the data (apps/creative-questions).
+application: dept_creative_questions {
+  label: "DEPT · Creative Questions"
+  file: "extensions/dept_creative_questions.js"
+  mount_points: {
+    dashboard_vis: no
+    dashboard_tile: yes
+    standalone: yes
+  }
+  entitlements: {
+    core_api_methods: ["run_inline_query", "me"]
+    navigation: yes
+    new_window: yes
+    use_embeds: no
+    local_storage: no
+  }
+}
+
 # ===========================================================================
 #  Creative Fatigue Index (CFI): config. The CFI is its own data flow
 #  (views/cfi.view.lkml): it only reads the source tables, writes nothing to

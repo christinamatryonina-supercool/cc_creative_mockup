@@ -8,6 +8,7 @@
                              Fatigue          CFI: geo x platform matrix, top 10 refresh priorities, components
     creative_pulse         the DEPT Creative Pulse app in one full-width extension tile
     reporting_suite_creative  the Reporting Suite · Creative Data App in one full-width extension tile
+    creative_questions     the DEPT · Creative Questions app (question-led, Cross-Client Pulse look) in one tile
 
 Run:  python scripts/gen_dashboards.py
 """
@@ -608,6 +609,10 @@ def app():
           "extension_id": f"{MODEL}::reporting_suite_creative", "row": 0, "col": 0, "width": 24, "height": 64}]
     write("reporting_suite_creative", "Reporting Suite · Creative",
           "The Reporting Suite · Creative Data App (Checkr Reporting Suite look) in one tile: overview, leaderboard, creative detail, benchmarks, data health.", [], E)
+    E = [{"name": "creative_questions_app", "title": "DEPT · Creative Questions", "title_hidden": True, "type": "extension",
+          "extension_id": f"{MODEL}::dept_creative_questions", "row": 0, "col": 0, "width": 24, "height": 64}]
+    write("creative_questions", "DEPT · Creative Questions",
+          "Question-led creative app (DEPT Cross-Client Pulse look): are creatives earning their spend, winners and leaks, fatigue, where, pipeline and data health.", [], E)
 
 
 def dashboard():

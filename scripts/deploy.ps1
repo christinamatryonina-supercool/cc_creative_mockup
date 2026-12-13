@@ -1,7 +1,7 @@
 <#
   Cross-Client Creative (cc_creative_mockup): build, commit, push and (optionally) deploy to Looker production.
 
-    .\scripts\deploy.ps1                       # regenerate + build both apps + commit + push the feature branch (safe)
+    .\scripts\deploy.ps1                       # regenerate + build the three apps + commit + push the feature branch (safe)
     .\scripts\deploy.ps1 -Production           # ...then fast-forward master and trigger the Looker deploy webhook
 
   Production deploy needs the project's deploy webhook (Looker > Project Settings > Deploy Webhook).
@@ -24,8 +24,8 @@ Write-Host "1/5  Regenerating LookML from scripts" -ForegroundColor Cyan
 Run "gen_metrics" { python scripts/gen_metrics.py }
 Run "gen_dashboards" { python scripts/gen_dashboards.py }
 
-Write-Host "2/5  Building the apps (Creative Pulse extension, Reporting Suite Creative Data App)" -ForegroundColor Cyan
-foreach ($app in @("apps/creative-pulse", "apps/reporting-suite-creative")) {
+Write-Host "2/5  Building the apps (Creative Pulse, Reporting Suite Creative, Creative Questions)" -ForegroundColor Cyan
+foreach ($app in @("apps/creative-pulse", "apps/reporting-suite-creative", "apps/creative-questions")) {
   Push-Location $app
   if (-not (Test-Path node_modules)) { Run "npm install ($app)" { npm install --no-audit --no-fund } }
   Run "npm run build ($app)" { npm run build }

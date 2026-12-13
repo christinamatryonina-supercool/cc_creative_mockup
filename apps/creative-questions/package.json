@@ -1,0 +1,19 @@
+{
+  "name": "creative-questions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DEPT Creative Questions: question-led Looker extension (DEPT Cross-Client Pulse look) for LookML project cc_creative_mockup.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs --preview && node serve.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "dependencies": {
+    "@looker/extension-sdk": "^24.20.0",
+    "@looker/sdk": "^24.20.0"
+  }
+}
