@@ -129,6 +129,23 @@ application: dept_creative_compass {
   }
 }
 
+# Reporting Suite: Creative as a Data App (Lit, ~/looker-data-apps apps/creative-reporting-suite/app.js,
+# also published as Data App dashboard 108), bundled with build/build_extension.py into one script so
+# CSV downloads work. Entitlements copied from checkr_pacing reporting_suite_checkr.
+application: creative_reporting_suite_app {
+  label: "Reporting Suite: Creative (Data App)"
+  file: "extensions/creative_reporting_suite_app.js"
+  mount_points: {
+    dashboard_tile: yes
+    standalone: yes
+  }
+  entitlements: {
+    core_api_methods: ["run_inline_query", "dashboard", "create_conversation", "conversational_analytics_chat"]
+    external_api_urls: ["https://www.gstatic.com"]
+    use_downloads: yes  # Download CSV buttons (blob download from the iframe)
+  }
+}
+
 # ===========================================================================
 #  Creative Fatigue Index (CFI): config. The CFI is its own data flow
 #  (views/cfi.view.lkml): it only reads the source tables, writes nothing to
